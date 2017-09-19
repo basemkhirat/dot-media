@@ -1,0 +1,32 @@
+{
+
+    "name": "dot/media",
+
+    "description": "The media module of dot/cms",
+
+    "keywords": ["dotcms", "framework", "laravel", "cms", "modules", "plugins"],
+
+    "license": "MIT",
+
+    "type": "package",
+
+    "require": {
+        "aws/aws-sdk-php-laravel": "2.0",
+        "intervention/image": "2.*",
+        "dot/platform": "*",
+        "dot/auth": "*",
+        "dot/galleries": "*"
+    },
+
+    "autoload": {
+        "psr-4": {
+            "Dot\\Media\\": "src"
+        }
+    },
+
+    "config": {
+        "preferred-install": "dist"
+    },
+
+    "minimum-stability" : "dev"
+}
