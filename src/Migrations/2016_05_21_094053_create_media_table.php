@@ -1,8 +1,5 @@
 <?php
 
-namespace Dot\Media\Migrations;
-
-use Schema;
 use Illuminate\Database\Migrations\Migration;
 
 class CreateMediaTable extends Migration
