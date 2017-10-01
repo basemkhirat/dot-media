@@ -21,27 +21,6 @@ class Plugin extends \Dot\Platform\Plugin
         'AWS' => AwsFacade::class,
     ];
 
-    /*
-    public $permissions = [
-        "manage_captions",
-        "watermarking",
-        "cropping"
-    ];
-    */
-
-    /**
-     * @return array
-     */
-    function info()
-    {
-
-        return [
-            "name" => "media",
-            "version" => "1.0",
-        ];
-
-    }
-
     function boot()
     {
 
