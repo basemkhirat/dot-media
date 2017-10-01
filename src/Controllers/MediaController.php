@@ -2,16 +2,15 @@
 
 namespace Dot\Media\Controllers;
 
-use App;
-use Response;
-use Request;
 use Config;
-use Image;
-use View;
-use stdClass;
-use ZipArchive;
 use Dot\Media\Models\Media;
-use Dot\Controller;
+use Dot\Platform\Controller;
+use Image;
+use Request;
+use Response;
+use stdClass;
+use View;
+use ZipArchive;
 
 
 class MediaController extends Controller
@@ -202,7 +201,7 @@ class MediaController extends Controller
             ));
         } else {
             echo json_encode(array(
-                "url" =>"sdaf",
+                "url" => "sdaf",
                 "path" => $size . "-" . $path,
                 "status" => 0,
                 "message" => "image is already cropped"

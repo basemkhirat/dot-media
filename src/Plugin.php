@@ -2,14 +2,13 @@
 
 namespace Dot\Media;
 
-use Config;
-use Plugin;
-use Intervention\Image\ImageServiceProvider;
-use Aws\Laravel\AwsServiceProvider;
-use Intervention\Image\Facades\Image;
 use Aws\Laravel\AwsFacade;
+use Aws\Laravel\AwsServiceProvider;
+use Config;
+use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageServiceProvider;
 
-class MediaPlugin extends Plugin
+class Plugin extends \Dot\Platform\Plugin
 {
 
     public $providers = [
@@ -48,7 +47,7 @@ class MediaPlugin extends Plugin
 
         $media_path = config("media.drivers.local.path");
 
-        if(!$media_path){
+        if (!$media_path) {
             $media_path = public_path("uploads");
         }
 

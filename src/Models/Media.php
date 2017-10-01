@@ -2,17 +2,17 @@
 
 namespace Dot\Media\Models;
 
-use Validator;
-use File;
 use Config;
-use Image;
-use Exception;
-use stdClass;
-use View; // !!!!!!!!!!!!!!!!!!!
-use Response; //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! 
-use Request; //!!!!!!!!!!!!!1
 use Dot\Auth\Models\Auth;
-use Dot\Model;
+use Dot\Platform\Model;
+use Exception;
+use File;
+use Image;
+use Request;
+use Response;
+use stdClass;
+use Validator;
+use View;
 
 /**
  * Class Media
@@ -387,7 +387,7 @@ class Media extends Model
         //         "user_id" => Auth::user()->id
         //     ))
         // ))->render();
-         
+
         $row->media = array(
             "files" => array(0 => (object)array(
                 "id" => $media->id,
@@ -482,7 +482,7 @@ class Media extends Model
 
             $extension = null;
 
-            if(strstr($link, ".")){
+            if (strstr($link, ".")) {
 
                 $link_parts = @explode(".", $link);
 

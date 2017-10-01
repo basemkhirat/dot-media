@@ -4,13 +4,12 @@ namespace Dot\Media\Controllers;
 
 use Illuminate\Http\Request;
 use Dot\Media\Models\Media;
-use Dot\ApiController;
-
+use Dot\Platform\APIController;
 
 /**
  * Class MediaApiController
  */
-class MediaApiController extends ApiController
+class MediaApiController extends APIController
 {
 
     /**
