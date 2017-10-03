@@ -415,7 +415,7 @@ class Media extends Model
      * @param string $link
      * @return stdClass
      */
-    function saveYoutube($link = "", $guard = "web")
+    function saveYoutube($link = "", $guard = "backend")
     {
         $id = get_youtube_video_id($link);
         $details = get_youtube_video_details($id);
@@ -444,7 +444,7 @@ class Media extends Model
      * @param string $link
      * @return stdClass
      */
-    function saveSoundcloud($link = "", $guard = "web")
+    function saveSoundcloud($link = "", $guard = "backend")
     {
 
         $details = get_soundcloud_track_details($link);
@@ -475,7 +475,7 @@ class Media extends Model
      * @param string $guard
      * @return Media
      */
-    function saveLink($link, $guard = "web")
+    function saveLink($link, $guard = "backend")
     {
 
         if ($content = @file_get_contents($link)) {
@@ -502,7 +502,7 @@ class Media extends Model
      * @param string $guard
      * @return Media
      */
-    function saveContent($content, $extension = NULL, $guard = "web")
+    function saveContent($content, $extension = NULL, $guard = "backend")
     {
         $content = base64_decode($content);
         return $this->saveData($content, $extension, $guard);
@@ -530,7 +530,7 @@ class Media extends Model
      * @param string $guard
      * @return Media
      */
-    function saveData($data, $extension = NULL, $guard = "web")
+    function saveData($data, $extension = NULL, $guard = "backend")
     {
 
         $path = storage_path("temp/" . str_random(20));

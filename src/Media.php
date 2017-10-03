@@ -4,25 +4,27 @@ namespace Dot\Media;
 
 use Aws\Laravel\AwsFacade;
 use Aws\Laravel\AwsServiceProvider;
-use Config;
+
 use Intervention\Image\Facades\Image;
 use Intervention\Image\ImageServiceProvider;
 
-class Plugin extends \Dot\Platform\Plugin
+class Media extends \Dot\Platform\Plugin
 {
 
-    public $providers = [
+    protected $providers = [
         ImageServiceProvider::class,
         AwsServiceProvider::class,
     ];
 
-    public $aliases = [
+    protected $aliases = [
         'Image' => Image::class,
         'AWS' => AwsFacade::class,
     ];
 
     function boot()
     {
+
+        parent::boot();
 
         $media_path = config("media.drivers.local.path");
 
@@ -31,13 +33,10 @@ class Plugin extends \Dot\Platform\Plugin
         }
 
         define("UPLOADS_PATH", $media_path);
-
         define("AMAZON", 1);
-        define("AMAZON_URL", "https://" . Config::get("media.s3.bucket") . ".s3-" . config("media.s3.region") . ".amazonaws.com/");
+        define("AMAZON_URL", "https://" . config("media.s3.bucket") . ".s3-" . config("media.s3.region") . ".amazonaws.com/");
 
-        include __DIR__ . "/helpers.php";
-        include __DIR__ . "/routes.php";
-
+        require_once $this->getPath("helpers.php");
     }
 
 }
