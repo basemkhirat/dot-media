@@ -14,48 +14,25 @@
             <li class="upload-area-list">
                 <a data-toggle="tab" href="#upload-area">
                     <i class="fa fa-cloud-upload"></i>
-                    <strong class="hidden-xs"><?php echo trans("media::media.upload_files"); ?></strong>
+                    <strong class="hidden-xs">{{ trans("media::media.upload_files") }}</strong>
                 </a>
             </li>
             <li class="active">
                 <a data-toggle="tab" href="#library-area">
                     <i class="fa fa-cloud"></i>
-                    <strong class="hidden-xs"><?php echo trans("media::media.media"); ?></strong>
+                    <strong class="hidden-xs">{{ trans("media::media.media") }}</strong>
                 </a>
             </li>
 
-            <?php if (Gate::allows("galleries.manage")) { ?>
+            @if (Gate::allows("galleries.manage"))
                 <li>
                     <a data-toggle="tab" href="#galleries-area">
                         <i class="fa fa-camera"></i>
 
-                        <strong class="hidden-xs"><?php echo trans("media::media.galleries"); ?></strong></a>
+                        <strong class="hidden-xs">{{ trans("media::media.galleries") }}</strong></a>
                 </li>
-            <?php } ?>
+            @endif
 
-            <!--<li>
-                <a data-toggle="tab" href="#embed-settings">
-                    <i class="fa fa-cog"></i>
-                    <span class="hidden-xs"><?php echo trans("media::media.settings"); ?></span></a>
-            </li>-->
-            <?php /*
-              <li class="search-area-list" class="hidden-xs">
-              <form class="search_media" >
-              <div class="input-group">
-              <input class="form-control" placeholder="<?php echo  trans("media::media.search_media"); ?>" value="" id="file_query" name="q">
-              <span class="input-group-btn">
-              <button type="submit" class="btn">
-              <i class="fa fa-search"></i>
-              </button>
-              </span>
-              </div>
-             *
-             *
-             *
-              </form>
-              </li>
-             *
-             */ ?>
         </ul>
 
             <span class="file_manager_close">
@@ -78,11 +55,11 @@
                             <div class="dropzone-box dz-clickable span6" id="dropzonejs-example" style="height:430px">
                                 <div class="dz-default dz-message" style="padding-top: 0px;">
                                     <i class="fa fa-cloud-upload hidden-xs"></i>
-                                    <?php echo trans("media::media.drop_files_here"); ?><span class="dz-text-small">
+                                    {{ trans("media::media.drop_files_here") }}<span class="dz-text-small">
                                         <span class="btn btn-primary btn-flat fileinput-button"
                                               style="position: relative; top: 7px;">
                                             <i class="glyphicon glyphicon-plus"></i>
-                                            <span><?php echo trans("media::media.select_files"); ?></span>
+                                            <span>{{ trans("media::media.select_files") }}</span>
                                             <!-- The file input field used as target for the file upload widget -->
                                             <input id="fileupload" type="file" name="files[]" multiple>
                                         </span>
@@ -96,17 +73,9 @@
                                  style="background: none repeat scroll 0 0 #ccc;margin-top: -13px;opacity: 1;position: relative;z-index: 9999; border-radius:0">
                                 <div class="progress-bar progress-bar-primary text-center">
                                     <div class="loaded"
-                                         data-message="<?php echo trans("media::media.processing"); ?>"></div>
+                                         data-message="{{ trans("media::media.processing") }}"></div>
                                 </div>
                             </div>
-
-                            <?php /* ?>
-                              <!-- The container for the uploaded files -->
-                              <div class="row">
-                              <div class="col-md-11 current-uploading-file"></div>
-                              <div class="col-md-1 text-right current-uploading-rate"></div>
-                              </div>
-                              <?php */ ?>
 
                         </div>
 
@@ -118,7 +87,7 @@
 
                                     <span class="panel-title">
                                         <i class="fa fa-link"></i> &nbsp;&nbsp;&nbsp;
-                                        <?php echo trans("media::media.add_external_link"); ?>
+                                        {{ trans("media::media.add_external_link") }}
                                     </span>
 
 
@@ -138,8 +107,8 @@
                                                    placeholder="https://"/>
                                         </div>
 
-                                        <button data-required-text="<?php echo trans("media::media.required_link"); ?>"
-                                                data-fail-text="<?php echo trans("media::media.invalid_link"); ?>"
+                                        <button data-required-text="{{ trans("media::media.required_link") }}"
+                                                data-fail-text="{{ trans("media::media.invalid_link") }}"
                                                 type="submit" data-loading-text="<i class='fa fa-spinner fa-spin'><i>"
                                                 class="btn btn-primary btn-flat btn-download col-lg-2 col-md-2 col-sm-2 col-xs-2 pull-right">
                                             <i class="fa fa-download" aria-hidden="true"></i>
@@ -147,15 +116,15 @@
 
 
                                         <blockquote style="margin-top:50px">
-                                            <strong><?php echo trans("media::media.supported_links") ?>: </strong>
+                                            <strong>{{ trans("media::media.supported_links") }}: </strong>
                                             <small><i class="fa fa-link"
-                                                      aria-hidden="true"></i> <?php echo trans("media::media.external_links") ?>
+                                                      aria-hidden="true"></i> {{ trans("media::media.external_links") }}
                                             </small>
                                             <small><i class="fa fa-youtube-play"
-                                                      aria-hidden="true"></i> <?php echo trans("media::media.youtube") ?>
+                                                      aria-hidden="true"></i> {{ trans("media::media.youtube") }}
                                             </small>
                                             <small><i class="fa fa-soundcloud"
-                                                      aria-hidden="true"></i> <?php echo trans("media::media.soundcloud") ?>
+                                                      aria-hidden="true"></i> {{ trans("media::media.soundcloud") }}
                                             </small>
                                         </blockquote>
 
@@ -187,78 +156,48 @@
                     <span class="panel-arrow-wrapper">
                         <div class="col-md-3 col-sm-3 hidden-xs media-setting-panel">
 
-                            <?php /*
-                              <div style="width:100px;height:100px;overflow:hidden;margin-left:5px;">
-                              <img id="preview">
-
-                              </div>
-                             *
-                             */ ?>
-
-
-                            <?php /*
-                              <!-- This is the form that our event handler fills -->
-                              <select id="editor-media-size">
-                              <option data-width="0" data-height="0" value="full">الصورة الأصلية</option>
-                              <?php foreach (Config::get("media.sizes") as $size => $dim) { ?>
-                              <option data-width="<?php echo $dim[0] ?>" data-height="<?php echo $dim[1] ?>" value="<?php echo $size ?>"><?php echo ucfirst($size) ?> <?php echo $dim[0] ?>X<?php echo $dim[1] ?></option>
-                              <?php } ?>
-                              </select>
-                             *
-                             */ ?>
-
-
                             <button class="btn btn-large btn-danger btn-inverse pull-right" id="revert_editing">
 
-                                <?php echo trans("media::media.back"); ?>
-
+                                {{ trans("media::media.back") }}
 
                             </button>
 
                             <br/><br/>
 
                             <div class="cropped_images">
-                                <?php /*
-                                      <div class="size-row" data-size="full">
 
-
-                                      الصورة الأصلية
-
-                                      </div>
-                                     */ ?>
-
-                                <?php foreach (Config::get("media.sizes") as $size => $dim) { ?>
-                                    <div class="size-row" data-width="<?php echo $dim[0] ?>"
-                                         data-height="<?php echo $dim[1] ?>" data-size="<?php echo $size ?>">
+                                @foreach (Config::get("media.sizes") as $size => $dim)
+                                    <div class="size-row" data-width="{{ $dim[0] }}"
+                                         data-height="{{ $dim[1] }}" data-size="{{ $size }}">
 
                                              <span class="pull-right size-label">
-                                                <?php echo ucfirst($size) ?> <?php echo $dim[0] ?>X<?php echo $dim[1] ?>
+                                                {{ ucfirst($size) }} {{ $dim[0] }}X{{ $dim[1] }}
                                             </span>
 
-                                        <img class="cropped_image" src="" width="<?php echo $dim[0] / 2.5 ?>"
-                                             data-width="<?php echo $dim[0] ?>" data-height="<?php echo $dim[1] ?>"
-                                             data-size="<?php echo $size ?>"/>
+                                        <img class="cropped_image" src="" width="{{ $dim[0] / 2.5 }}"
+                                             data-width="{{ $dim[0] }}" data-height="{{ $dim[1] }}"
+                                             data-size="{{ $size }}"/>
 
                                     </div>
-                                <?php } ?>
+                                @endforeach
                             </div>
 
 
                             <form method="post" class="crop_form form-horizontal">
 
                                 <fieldset>
-                                    <legend style="display: none;"><?php echo trans("media::media.crop_settings"); ?></legend>
+                                    <legend style="display: none;">{{ trans("media::media.crop_settings") }}</legend>
                                     <p>
-                                        <?php echo trans("media::media.crop_settings_help"); ?>
+                                        {{ trans("media::media.crop_settings_help") }}
                                     </p>
                                     <button type="submit" id="cropbtn"
-                                            data-loading-text="<?php echo trans("media::media.please_wait"); ?>"
+                                            data-loading-text="{{ trans("media::media.please_wait") }}"
                                             class="btn btn-large btn-primary btn-inverse">
                                         <i class="fa fa-crop"></i>
-                                        <?php echo trans("media::media.crop_image"); ?>
+                                        {{ trans("media::media.crop_image") }}
                                     </button>
 
-                                    <span class="crop-status" style=""><?php echo trans("media::media.saved"); ?></span>
+                                    <span class="crop-status" style="">{{ trans("media::media.saved") }}</span>
 
                                     <div style="display:none">
                                         <div class="row">
@@ -280,14 +219,6 @@
                                             <label>طول الصورة</label>
                                             <input type="text" id="h" name="h" class="form-control input-md"/>
                                         </div> <!-- / .form-group -->
-                                        <?php /*
-                                              <div class="row watermark-check">
-
-                                              <input type="checkbox" name="watermark" value="1" class="switcher watermark-switch switcher-sm" /> وضع العلامة المائية
-
-                                              </div>
-                                             *
-                                             */ ?>
                                     </div>
                                 </fieldset>
                             </form>
@@ -295,10 +226,10 @@
 
                             <fieldset style="display: none">
 
-                                <legend><?php echo trans("media::media.watermark_settings"); ?></legend>
+                                <legend>{{ trans("media::media.watermark_settings") }}</legend>
 
                                 <p>
-                                    <?php echo trans("media::media.watermark_settings_help"); ?>
+                                    {{ trans("media::media.watermark_settings_help") }}
                                 </p>
 
                                 <select id="watermark-position">
@@ -335,10 +266,10 @@
                                 </select>
 
                                 <button type="submit" id="waterbtn"
-                                        data-loading-text="<?php echo trans("media::media.please_wait"); ?>"
+                                        data-loading-text="{{ trans("media::media.please_wait") }}"
                                         class="btn btn-large btn-primary watermark_editor btn-inverse">
                                     <i class="fa fa-file-image-o"></i>
-                                    <?php echo trans("media::media.set_watermark"); ?>
+                                    {{ trans("media::media.set_watermark") }}
                                 </button>
 
                             </fieldset>
@@ -358,12 +289,12 @@
                     <div class="media-wrapper" style="margin:0; padding: 0">
                         <div class="search_bar">
                             <form class="search_media pull-left col-lg-4 col-md-4 col-sm-4 col-xs-6"
-                                  data-required-text="<?php echo trans("media::media.keyword_required"); ?>"
-                                  data-empty-text="<?php echo trans("media::media.empty_media"); ?>">
+                                  data-required-text="{{ trans("media::media.keyword_required") }}"
+                                  data-empty-text="{{ trans("media::media.empty_media") }}">
                                 <input type="hidden" name="type" value="all"/>
                                 <div class="input-group">
                                     <input class="form-control"
-                                           placeholder="<?php echo trans("media::media.search_media"); ?>"
+                                           placeholder="{{ trans("media::media.search_media") }}"
                                            value="" id="file_query" name="q">
                                         <span class="input-group-btn">
                                             <button type="submit" class="btn btn-primary">
@@ -382,22 +313,22 @@
                             <div class="col-lg-4 col-md-6 col-sm-6 col-xs-6 pull-right text-right">
 
                                 <button class="btn btn-icon btn-danger btn-flat disabled"
-                                        data-loading-text="<?php echo trans("media::media.deleting"); ?>" type="button"
+                                        data-loading-text="{{ trans("media::media.deleting") }}" type="button"
                                         id="delete_selected_media"
-                                        data-message="<?php echo trans("media::media.confirm_delete_files"); ?>">
+                                        data-message="{{ trans("media::media.confirm_delete_files") }}">
                                     <i class="fa fa-trash"></i>
                                         <span class="hidden-xs">
-                                    <?php echo trans("media::media.delete"); ?>
+                                    {{ trans("media::media.delete") }}
                                             </span>
                                 </button>
 
                                 <button class="btn btn-icon btn-primary btn-flat disabled"
-                                        data-loading-text="<?php echo trans("media::media.please_wait"); ?>"
+                                        data-loading-text="{{ trans("media::media.please_wait") }}"
                                         type="button"
                                         id="select_media"><i class="fa fa-check-square-o"></i>
 
                                     <span class="hidden-xs">
-                                         <?php echo trans("media::media.select_media"); ?>
+                                         {{ trans("media::media.select_media") }}
                                     </span>
 
 
@@ -446,12 +377,11 @@
                                        id="set_media" style="display: none">
 
                                         <i class="fa fa-crop" aria-hidden="true"></i>
-                                    <!--    <?php echo trans("media::media.settings") ?> -->
                                     </a>
 
                                     <a class="btn btn-default btn-flat" href="javascript:void(0)"
-                                       data-loading-text="<?php echo trans("media::media.deleting") ?>"
-                                       data-message="<?php echo trans("media::media.confirm_delete_file"); ?>"
+                                       data-loading-text="{{ trans("media::media.deleting") }}"
+                                       data-message="{{ trans("media::media.confirm_delete_file") }}"
                                        id="delete_media">
                                         <i class="fa fa-trash"></i>
                                     </a>
@@ -479,7 +409,7 @@
                                             <div class="form-group">
                                                 <input name="file_title" id="file_title" value=""
                                                        class="form-control input-md" value=""
-                                                       placeholder="<?php echo trans("media::media.title"); ?>"/>
+                                                       placeholder="{{ trans("media::media.title") }}"/>
                                             </div>
                                         </div>
                                     </div>
@@ -489,16 +419,16 @@
                                                     <textarea style="height:100px" name="file_description"
                                                               id="file_description" class="form-control input-md"
                                                               value=""
-                                                              placeholder="<?php echo trans("media::media.description"); ?>"></textarea>
+                                                              placeholder="{{ trans("media::media.description") }}"></textarea>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <button type="submit"
-                                                data-loading-text="<?php echo trans("media::media.loading"); ?>"
+                                                data-loading-text="{{ trans("media::media.loading") }}"
                                                 id="save_media" class="pull-right btn btn-flat btn-primary"
                                         ><i class="fa fa-floppy-o"
-                                            aria-hidden="true"></i> <?php echo trans("media::media.save"); ?></button>
+                                            aria-hidden="true"></i> {{ trans("media::media.save") }}</button>
                                     </div>
 
 
@@ -511,21 +441,21 @@
                 </div>
             </div>
 
-            <?php if (Gate::allows("galleries.manage")) { ?>
+            @if (Gate::allows("galleries.manage"))
                 <div id="galleries-area" class="tab-pane fade gallery_rows row" style="margin: 0;">
                     <?php $galleries_count = Dot\Galleries\Models\Gallery::count(); ?>
-                    <div class="no-galleries text-center <?php if ($galleries_count) { ?>hidden<?php } ?>">
+                    <div class="no-galleries text-center @if ($galleries_count) hidden @endif">
                         <p>
-                            <?php echo trans("media::media.no_galleries_added"); ?>
+                            {{ trans("media::media.no_galleries_added") }}
                         </p>
                         <button class="btn btn-w-m btn-primary" type="button" data-toggle="modal"
                                 data-target="#createGalleryModal">
                             <i class="fa fa-camera"></i>
-                            <?php echo trans("media::media.add_new_gallery"); ?>
+                            {{ trans("media::media.add_new_gallery") }}
                         </button>
                     </div>
 
-                    <div class="row galleries-panel <?php if (!$galleries_count) { ?>hidden<?php } ?>">
+                    <div class="row galleries-panel @if (!$galleries_count) hidden @endif">
                         <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
 
                             <form class="search_galleries row">
@@ -542,7 +472,7 @@
                                             <i class="fa fa-plus"></i>
                                         </a>
                                         <input name="q" id="gallery_query" value=""
-                                               placeholder="<?php echo trans("media::media.search_galleries"); ?>"
+                                               placeholder="{{ trans("media::media.search_galleries") }}"
                                                class="form-control">
                                 <span class="input-group-btn">
                                     <button class="btn btn-primary" type="submit">
@@ -555,7 +485,7 @@
 
                                 <div class="hidden-lg hidden-md hidden-sm col-xs-3 text-left">
                                     <button class="btn btn-icon gallery-select btn-primary btn-flat"
-                                            data-loading-text="<?php echo trans("media::media.please_wait"); ?>"
+                                            data-loading-text="{{ trans("media::media.please_wait") }}"
                                             type="button"><i class="fa fa-check-square-o"></i></button>
                                 </div>
 
@@ -571,7 +501,7 @@
                                                 <button type="button" class="close" data-dismiss="modal"
                                                         aria-hidden="true">&times;</button>
                                                 <h4 class="modal-title"
-                                                    id="myModalLabel"><?php echo trans("media::media.add_new_gallery"); ?></h4>
+                                                    id="myModalLabel">{{ trans("media::media.add_new_gallery") }}</h4>
                                             </div>
                                             <div class="modal-body">
 
@@ -580,7 +510,7 @@
                                                     <i class="fa fa-camera"></i>
                                                 </span>
                                                     <input
-                                                        placeholder="<?php echo trans("media::media.gallery_name"); ?>"
+                                                        placeholder="{{ trans("media::media.gallery_name") }}"
                                                         value="" class="form-control" name="name">
                                                 </div>
                                                 <br/>
@@ -589,15 +519,15 @@
                                                     <i class="fa fa-user"></i>
                                                 </span>
                                                     <input
-                                                        placeholder="<?php echo trans("media::media.author_name"); ?>"
+                                                        placeholder="{{ trans("media::media.author_name") }}"
                                                         value="" class="form-control" name="author">
                                                 </div>
                                             </div>
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-default"
-                                                        data-dismiss="modal"><?php echo trans("media::media.close"); ?></button>
+                                                        data-dismiss="modal">{{ trans("media::media.close") }}</button>
                                                 <button type="submit"
-                                                        class="btn btn-primary"><?php echo trans("media::media.save_gallery"); ?></button>
+                                                        class="btn btn-primary">{{ trans("media::media.save_gallery") }}</button>
                                             </div>
                                         </form>
                                     </div>
@@ -616,7 +546,7 @@
                                                 <button type="button" class="close" data-dismiss="modal"
                                                         aria-hidden="true">&times;</button>
                                                 <h4 class="modal-title"
-                                                    id="editGalleryLabel"><?php echo trans("media::media.edit_gallery"); ?></h4>
+                                                    id="editGalleryLabel">{{ trans("media::media.edit_gallery") }}</h4>
                                             </div>
                                             <div class="modal-body">
 
@@ -625,7 +555,7 @@
                                                     <i class="fa fa-camera"></i>
                                                 </span>
                                                     <input
-                                                        placeholder="<?php echo trans("media::media.gallery_name"); ?>"
+                                                        placeholder="{{ trans("media::media.gallery_name") }}"
                                                         value="" class="form-control" name="name">
                                                 </div>
                                                 <br/>
@@ -634,16 +564,16 @@
                                                     <i class="fa fa-user"></i>
                                                 </span>
                                                     <input
-                                                        placeholder="<?php echo trans("media::media.author_name"); ?>"
+                                                        placeholder="{{ trans("media::media.author_name") }}"
                                                         value="" class="form-control" name="author">
                                                 </div>
 
                                             </div>
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-default"
-                                                        data-dismiss="modal"><?php echo trans("media::media.close"); ?></button>
+                                                        data-dismiss="modal">{{ trans("media::media.close") }}</button>
                                                 <button type="submit"
-                                                        class="btn btn-primary"><?php echo trans("media::media.save_gallery"); ?></button>
+                                                        class="btn btn-primary">{{ trans("media::media.save_gallery") }}</button>
                                             </div>
                                         </form>
                                     </div>
@@ -661,14 +591,14 @@
                                     <ul class="breadcrumb breadcrumb-no-padding"
                                         style="display: inline;line-height: 31px;">
                                         <li><a href="#"><i
-                                                    class="fa fa-camera"></i> <?php echo trans("media::media.galleries"); ?>
+                                                    class="fa fa-camera"></i> {{ trans("media::media.galleries") }}
                                             </a></li>
                                         <li><a href="#" class="name"></a></li>
                                     </ul>
 
 
                                     <button class="btn btn-primary btn-flat gallery-select pull-right"
-                                            data-loading-text="<?php echo trans("media::media.please_wait"); ?>"
+                                            data-loading-text="{{ trans("media::media.please_wait") }}"
                                             type="button"
                                             class="select_gallery"><i class="fa fa-check-square-o"></i></button>
 
@@ -676,48 +606,26 @@
 
 
                                         <button type="button" class="btn btn-default fileinput-button add-to-album"
-                                                aria-label="<?php echo trans("media::media.add_to_gallery"); ?>">
+                                                aria-label="{{ trans("media::media.add_to_gallery") }}">
                                             <i class="fa fa-picture-o" aria-hidden="true"></i>
                                             <input type="file" multiple="" name="files[]" id="add_to_gallery">
                                         </button>
 
                                         <button
-                                            data-loading-text="<?php echo trans("media::media.deleting_gallery"); ?>"
+                                            data-loading-text="{{ trans("media::media.deleting_gallery") }}"
                                             id="delete_gallery" type="button" class="btn btn-default"
-                                            aria-label="<?php echo trans("media::media.add_to_gallery"); ?>"
-                                            data-message="<?php echo trans("galleries::galleries.delete_gallery"); ?>">
+                                            aria-label="{{ trans("media::media.add_to_gallery") }}"
+                                            data-message="{{ trans("galleries::galleries.delete_gallery") }}">
                                             <i class="fa fa-trash" aria-hidden="true"></i>
                                         </button>
 
-                                        <button data-loading-text="<?php echo trans("media::media.saving_gallery"); ?>"
+                                        <button data-loading-text="{{ trans("media::media.saving_gallery") }}"
                                                 id="save_gallery" type="button" class="btn btn-default"
-                                                aria-label="<?php echo trans("media::media.saving_gallery"); ?>">
+                                                aria-label="{{ trans("media::media.saving_gallery") }}">
                                             <i class="fa fa-save"></i>
                                         </button>
 
-
                                     </div>
-
-                                    <?php /*
-                                <span class="btn btn-primary fileinput-button add-to-album">
-                                    <i class="fa fa-plus"></i>
-                                     <span><?php echo trans("media::media.add_to_gallery"); ?></span>
-                                    <!-- The file input field used as target for the file upload widget -->
-                                    <input type="file" multiple="" name="files[]" id="add_to_gallery">
-                                </span>
-
-                                <div class="btn-group btn-group-justified pull-right" style="width:37%">
-
-                                    <a id="delete_gallery" href="javascript:void(0)"
-                                       data-loading-text="<?php echo trans("media::media.deleting_gallery"); ?>"
-                                       class="btn btn-danger "><i class="fa fa-times"></i> <?php echo trans("media::media.delete_gallery"); ?></a>
-
-                                    <a id="save_gallery" href="javascript:void(0)"
-                                       data-loading-text="<?php echo trans("media::media.saving_gallery"); ?>"
-                                       class="btn btn-success "><i class="fa fa-save"></i> <?php echo trans("media::media.saving_gallery"); ?></a>
-                                </div>
-
- */ ?>
 
                                 </div>
 
@@ -727,15 +635,15 @@
                         <div class="file_manager_footer row" style="display: none">
                             <div class="col-md-2 col-xs-2 col-sm-2 pull-left text-left">
                                 <button class="btn btn-primary btn-flat"
-                                        data-loading-text="<?php echo trans("media::media.please_wait"); ?>"
+                                        data-loading-text="{{ trans("media::media.please_wait") }}"
                                         type="button"
-                                        class="select_gallery"><?php echo trans("media::media.select_media"); ?></button>
+                                        class="select_gallery">{{ trans("media::media.select_media") }}</button>
                             </div>
                         </div>
 
                     </div>
                 </div>
-            <?php } ?>
+            @endif
 
             <div id="embed-settings" class="tab-pane fade">
                 <div class="container">
@@ -745,39 +653,32 @@
                             <div class="col-md-6">
 
                                 <fieldset>
-                                    <legend><?php echo trans("media::media.embed_settings"); ?></legend>
+                                    <legend>{{ trans("media::media.embed_settings") }}</legend>
                                     <div class="form-group">
-                                        <label><?php echo trans("media::media.width"); ?></label>
+                                        <label>{{ trans("media::media.width") }}</label>
                                         <input type="text" class="form-control" name="embed_width"
-                                               placeholder="<?php echo trans("media::media.width"); ?>">
+                                               placeholder="{{ trans("media::media.width") }}">
                                     </div> <!-- / .form-group -->
 
                                     <div class="form-group">
-                                        <label><?php echo trans("media::media.height"); ?></label>
+                                        <label>{{ trans("media::media.height") }}</label>
                                         <input type="text" class="form-control" name="embed_height"
-                                               placeholder="<?php echo trans("media::media.height"); ?>">
+                                               placeholder="{{ trans("media::media.height") }}">
                                     </div> <!-- / .form-group -->
 
 
                                     <div class="form-group">
-                                        <label><?php echo trans("media::media.start_time"); ?> <span
-                                                class="badge"> <?php echo trans("media::media.seconds"); ?> </span></label>
-                                        <?php /*
-                                          <div class="input-group date">
-                                          <input type="text" class="form-control" id="bs-timepicker-component"><span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
-                                          </div>
-                                         */ ?>
+                                        <label>{{ trans("media::media.start_time") }} <span
+                                                class="badge"> {{ trans("media::media.seconds") }} </span></label>
 
                                         <input type="number" class="form-control" name="embed_start" placeholder="0"
                                                value="0">
-                                        <!--
-                                        <div class="ui-slider-danger ui-slider-colors-demo"></div>
-                                        -->
+
                                     </div> <!-- / .form-group -->
 
                                     <label class="checkbox">
                                         <input type="checkbox" value=""
-                                               name="embed_autoplay"> <?php echo trans("media::media.auto_play"); ?>
+                                               name="embed_autoplay"> {{ trans("media::media.auto_play") }}
                                     </label>
 
                                     <style>
@@ -797,25 +698,6 @@
                                         }
                                     </style>
                                     <!-- / Styles -->
-
-                                    <?php /*
-                                    <!-- Javascript -->
-                                    <script>
-                                        $(document).ready(function () {
-
-                                            var options2 = {
-                                                minuteStep: 1,
-                                                showSeconds: true,
-                                                showMeridian: false,
-                                                showInputs: false,
-                                                orientation: $('body').hasClass('right-to-left') ? {
-                                                    x: 'right',
-                                                    y: 'auto'
-                                                } : {x: 'auto', y: 'auto'}
-                                            }
-
-                                        });</script>
-                                        */ ?>
 
                                 </fieldset>
                             </div>
