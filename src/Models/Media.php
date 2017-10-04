@@ -14,8 +14,10 @@ use stdClass;
 use Validator;
 use View;
 
+
 /**
  * Class Media
+ * @package Dot\Media\Models
  */
 class Media extends Model
 {
@@ -75,7 +77,6 @@ class Media extends Model
     public function saveFile($file)
     {
 
-
         $media = Media::where("hash", sha1_file($file->getRealPath()))->first();
 
         if (count($media)) {
@@ -113,7 +114,6 @@ class Media extends Model
             );
 
             return Response::json($error, 400);
-
         }
 
         if ($this->isImage($extension)) {
@@ -138,7 +138,6 @@ class Media extends Model
         }
 
         return $media->id;
-
     }
 
     /**
@@ -339,11 +338,6 @@ class Media extends Model
 
         $media = $this;
 
-        /*
-        if (is_int($media)) {
-            $media = Media::find($media);
-        }
-*/
         $row = new stdClass();
 
         $row->error = false;
@@ -369,24 +363,6 @@ class Media extends Model
             $row->thumbnail = $media->provider_image;
             $row->url = $media->path;
         }
-
-        // $row->html = View::make("media::index", array(
-        //     "files" => array(0 => (object)array(
-        //         "id" => $media->id,
-        //         "provider" => $media->provider,
-        //         "provider_id" => $media->provider_id,
-        //         "url" => $row->url,
-        //         "thumbnail" => $row->thumbnail,
-        //         "path" => $media->path,
-        //         "duration" => format_duration($media->length),
-        //         "type" => $media->type,
-        //         "title" => $media->title,
-        //         "description" => $media->description,
-        //         "created_at" => $media->created_at,
-        //         "updated_at" => $media->updated_at,
-        //         "user_id" => Auth::user()->id
-        //     ))
-        // ))->render();
 
         $row->media = array(
             "files" => array(0 => (object)array(
@@ -467,7 +443,6 @@ class Media extends Model
         return $media;
 
     }
-
 
     /**
      * grabbing files using http request

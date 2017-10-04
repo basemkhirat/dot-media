@@ -10,14 +10,74 @@ use Request;
 use Response;
 use stdClass;
 use View;
-use ZipArchive;
 
-
+/**
+ * Class MediaController
+ * @package Dot\Media\Controllers
+ */
 class MediaController extends Controller
 {
 
-    public $data = array();
+    /**
+     * View payload
+     * @var array
+     */
+    public $data = [];
 
+
+    /**
+     * Show all media
+     * @param int $page
+     * @param string $type
+     * @param string $q
+     * @return mixed
+     */
+    function index($page = 1, $type = "all", $q = "")
+    {
+
+        $limit = 60;
+        $offset = ($page - 1) * $limit;
+
+        $query = Media::orderBy("updated_at", "DESC");
+
+        if ($type != "all") {
+            if ($type == "application") {
+                $query->whereIn("type", ["text", "application"]);
+            } else {
+                $query->where("type", $type);
+            }
+        }
+
+        if ($q != "") {
+            $query->search(urldecode($q));
+        }
+
+
+        if (Request::has("id")) {
+            $query->where("id", "=", Request::get("id"));
+        }
+
+        $files = $query->limit($limit)->skip($offset)->get();
+
+        $new_files = array();
+        foreach ($files as $file) {
+            $new_files[] = $file->response($file);
+        }
+
+        $this->data["files"] = $new_files;
+
+        $this->data["q"] = $q;
+        $this->data["page"] = $page;
+
+        return View::make("media::index", $this->data);
+    }
+
+
+    /**
+     * Save links to media
+     * @accept youtube, soundcloud and direct static links
+     * @return mixed
+     */
     function link()
     {
 
@@ -39,9 +99,13 @@ class MediaController extends Controller
         }
     }
 
-    function download($path = false)
-    {
 
+    /**
+     * Download media
+     * @return string
+     */
+    function download()
+    {
 
         if (in_array(Request::get("path"), [null, []])) {
             return json_encode([]);
@@ -52,7 +116,6 @@ class MediaController extends Controller
         $sizes = [];
 
         // Adding original size
-
 
         $size = new stdClass();
 
@@ -82,35 +145,12 @@ class MediaController extends Controller
         }
 
         return json_encode($sizes);
-
-        /*
-         *
-       //$link = uploads_url($path);
-
-       $file = $path;
-
-       if (strstr($path, "/")) {
-
-           $parts = explode("/", $path);
-           $file = end($parts);
-
-           if (!file_exists(UPLOADS_PATH . "/" . $file)) {
-               if (copy($link, UPLOADS_PATH . "/" . $file)) {
-
-                   $parts = explode(".", $file);
-                   $extension = end($parts);
-                   if (in_array(strtolower($extension), array("jpg", "jpeg", "gif", "png", "bmp"))) {
-                       $this->set_sizes($file, 0);
-                   }
-               }
-           }
-       }
-
-       return $file;
-       */
-
     }
 
+    /**
+     * Add watermark to images
+     * @return void
+     */
     function watermark()
     {
 
@@ -138,17 +178,6 @@ class MediaController extends Controller
                 }
             }
 
-            /*
-              $img = Image::make(UPLOADS_PATH . "/" . $_POST['path']);
-
-              // insert a watermark
-              $img->insert('logo.png', $_POST['position'], 10, 10);
-
-              // save image in desired format
-              $img->save(UPLOADS_PATH . "/" . $_POST['path']);
-             */
-
-
             echo json_encode(array(
                 "path" => $_POST['path']
             ));
@@ -157,6 +186,10 @@ class MediaController extends Controller
         }
     }
 
+    /**
+     * Crop images
+     * @return void
+     */
     function crop()
     {
 
@@ -171,13 +204,10 @@ class MediaController extends Controller
 
         list($year, $month, $filename) = @explode("/", $path);
 
-        if (!File::exists(UPLOADS_PATH . "/" . $path)) {
-            //    $this->download($amazon_path);
-        }
-
         $src = UPLOADS_PATH . "/" . $year . "/" . $month . "/" . $size . "-" . $filename;
 
         if ($w != "") {
+
             $img = Image::make(UPLOADS_PATH . "/" . $path);
 
             $img->crop((int)$w, (int)$h, (int)$x, (int)$y)->save($src);
@@ -185,13 +215,7 @@ class MediaController extends Controller
             $sizes = Config::get("media.sizes");
 
             $current_size = $sizes[$size];
-            /*
 
-            Image::make($src)
-                ->resize($current_size[0], $current_size[1])
-                ->save($src);
-
-            */
             echo json_encode(array(
                 "url" => uploads_url($year . "/" . $month . "/" . $size . "-" . $filename),
                 "path" => $year . "/" . $month . "/" . $size . "-" . $filename,
@@ -199,6 +223,7 @@ class MediaController extends Controller
                 "height" => $current_size[1],
                 "status" => 1,
             ));
+
         } else {
             echo json_encode(array(
                 "url" => "sdaf",
@@ -214,38 +239,12 @@ class MediaController extends Controller
         }
 
         exit;
-
     }
 
-    function interactive($file, $id)
-    {
-
-        $zip = new ZipArchive;
-        if ($zip->open(UPLOADS_PATH . "/" . $file) === TRUE) {
-
-            $path = public_path('interactive/' . $id);
-            $zip->extractTo($path);
-            $zip->close();
-
-            $files = array_filter(glob_recursive($path . "/*"), 'is_file');
-
-            foreach ($files as $file) {
-                $path_parts = explode("interactive", $file);
-                $relative_path = end($path_parts);
-
-                $s3 = App::make('aws')->get('s3');
-                $op = $s3->putObject(array(
-                    'Bucket' => 'dotemirates',
-                    'Key' => "interactive" . $relative_path,
-                    'SourceFile' => 'interactive' . $relative_path,
-                    'ACL' => 'public-read'
-                ));
-            }
-
-            rrmdir('interactive/' . $id);
-        }
-    }
-
+    /**
+     * Upload files from local computer
+     * @return mixed
+     */
     public function upload()
     {
 
@@ -293,11 +292,15 @@ class MediaController extends Controller
         return Response::json(array('files' => array($row)), 200);
     }
 
-
+    /**
+     * Create a new gallery
+     * @return void
+     */
     function save_gallery()
     {
 
         $name = Request::get("name");
+
         $slug = str_slug($name);
 
         Gallery::insert(array(
@@ -308,8 +311,8 @@ class MediaController extends Controller
 
         $gallery_id = DB::getPdo()->lastInsertId();
 
+        // insert gallery media
 
-// insert gallery media
         if ($ids = Request::get("content")) {
 
             $i = 1;
@@ -333,10 +336,14 @@ class MediaController extends Controller
         echo json_encode(array("gallery_id" => $gallery_id, "gallery_type" => $type));
     }
 
-
+    /**
+     * Create image thumbnail
+     * @param $filename
+     * @param int $s3_save
+     * @return bool|string
+     */
     function set_sizes($filename, $s3_save = 1)
     {
-
 
         if (!Config::get("media.thumbnails")) {
             return false;
@@ -344,44 +351,33 @@ class MediaController extends Controller
 
         if (file_exists(UPLOADS_PATH . "/" . $filename)) {
 
-
             $sizes = Config::get("media.sizes");
             $width = Image::make(UPLOADS_PATH . "/" . $filename)->width();
             $height = Image::make(UPLOADS_PATH . "/" . $filename)->height();
 
             foreach ($sizes as $size => $dimensions) {
 
-                if ($size == "free") {
-                    Image::make(UPLOADS_PATH . "/" . $filename)
-                        ->resize($dimensions[0], null, function ($constraint) {
-                            $constraint->aspectRatio();
-                            $constraint->upsize();
-                        })
-                        ->save(UPLOADS_PATH . "/" . $size . "-" . $filename);
+                if ($width > $height) {
+                    $new_width = $dimensions[0];
+                    $new_height = null;
                 } else {
-
-                    if ($width > $height) {
-                        $new_width = $dimensions[0];
-                        $new_height = null;
-                    } else {
-                        $new_height = $dimensions[1];
-                        $new_width = null;
-                    }
-
-                    $background = Image::make(UPLOADS_PATH . "/" . $filename)
-                        ->fit($dimensions[0], $dimensions[1])
-                        ->blur(100);
-
-                    $image = Image::make(UPLOADS_PATH . "/" . $filename)
-                        ->resize($new_width, $new_height, function ($constraint) {
-                            $constraint->aspectRatio();
-                            $constraint->upsize();
-                        });
-
-                    $background->insert($image, 'center');
-                    $background->save(UPLOADS_PATH . "/" . $size . "-" . $filename);
-
+                    $new_height = $dimensions[1];
+                    $new_width = null;
                 }
+
+                $background = Image::make(UPLOADS_PATH . "/" . $filename)
+                    ->fit($dimensions[0], $dimensions[1])
+                    ->blur(100);
+
+                $image = Image::make(UPLOADS_PATH . "/" . $filename)
+                    ->resize($new_width, $new_height, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    });
+
+                $background->insert($image, 'center');
+                $background->save(UPLOADS_PATH . "/" . $size . "-" . $filename);
+
 
                 if ($s3_save) {
                     // run after file upload only and not used in download case
@@ -425,49 +421,9 @@ class MediaController extends Controller
         }
     }
 
-    function index($page = 1, $type = "all", $q = "")
-    {
-
-        $limit = 60;
-        $offset = ($page - 1) * $limit;
-
-        $query = Media::orderBy("updated_at", "DESC");
-
-        if ($type != "all") {
-            if ($type == "application") {
-                $query->whereIn("type", ["text", "application"]);
-            } else {
-                $query->where("type", $type);
-            }
-        }
-
-        if ($q != "") {
-            $query->search(urldecode($q));
-        }
-
-
-        if (Request::has("id")) {
-            $query->where("id", "=", Request::get("id"));
-        }
-
-        $files = $query->limit($limit)->skip($offset)->get();
-
-        $new_files = array();
-        foreach ($files as $file) {
-            $new_files[] = $file->response($file);
-        }
-
-        $this->data["files"] = $new_files;
-
-        $this->data["q"] = $q;
-        $this->data["page"] = $page;
-        return View::make("media::index", $this->data);
-    }
-
     /*
      * Galleries functions
      */
-
     function gallery_create()
     {
 
@@ -500,6 +456,10 @@ class MediaController extends Controller
         }
     }
 
+    /**
+     * Delete gallery
+     * @return void
+     */
     function gallery_delete()
     {
         if (Request::isMethod("post")) {
@@ -513,6 +473,10 @@ class MediaController extends Controller
         }
     }
 
+    /**
+     * Delete media
+     * @return void
+     */
     public function save()
     {
 
@@ -524,6 +488,10 @@ class MediaController extends Controller
         }
     }
 
+    /**
+     * Download file
+     * @return void
+     */
     function download_file($path = false)
     {
 
@@ -536,40 +504,17 @@ class MediaController extends Controller
         }
     }
 
-    public function check_free()
-    {
-
-        $path = Request::get('path');
-
-        $this->download_file($path);
-
-        $parts = explode("/", $path);
-        $filename = end($parts);
-
-        Image::make(UPLOADS_PATH . "/" . $filename)
-            ->resize(570, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })
-            ->save(UPLOADS_PATH . "/free-" . $filename);
-
-        if (strstr($path, "/")) {
-            $parts = explode("/", $path);
-            s3_save($parts[0] . "/" . $parts[1] . "/" . "free-" . $parts[2]);
-        } else {
-            s3_save("uploads/uploads/free-" . $filename);
-        }
-
-        @unlink("uploads/" . $filename);
-        @unlink("uploads/free-" . $filename);
-    }
-
+    /**
+     * Delete media
+     * @return void
+     */
     public function delete()
     {
 
         if (Request::isMethod("post")) {
 
             $media = Media::find(Request::get("id"));
+
             $media->delete();
 
             if ($media->provider == NULL or $media->provider == "") {
@@ -579,9 +524,11 @@ class MediaController extends Controller
                 }
 
                 $parts = explode(".", $media->path);
+
                 $extension = end($parts);
 
                 if (in_array(strtolower($extension), array("jpg", "jpeg", "gif", "png", "bmp"))) {
+
                     $sizes = Config::get("media.sizes");
 
                     foreach ($sizes as $size => $dimensions) {
