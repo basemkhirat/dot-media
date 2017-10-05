@@ -12,7 +12,8 @@
 
     "require": {
         "dot/platform": "0.4.*",
-        "intervention/image": "2.*"
+        "intervention/image": "2.*",
+        "aws/aws-sdk-php-laravel": "2.0"
     },
 
     "autoload": {
