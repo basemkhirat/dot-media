@@ -12,9 +12,7 @@
 
     "require": {
         "dot/platform": "0.4.*",
-        "intervention/image": "2.*",
-        "dot/auth": "*",
-        "dot/galleries": "*"
+        "intervention/image": "2.*"
     },
 
     "autoload": {
