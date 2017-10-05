@@ -11,9 +11,8 @@
     "type": "package",
 
     "require": {
-        "aws/aws-sdk-php-laravel": "2.0",
+        "dot/platform": "0.4",
         "intervention/image": "2.*",
-        "dot/platform": "*",
         "dot/auth": "*",
         "dot/galleries": "*"
     },
