@@ -3,10 +3,10 @@
 namespace Dot\Media\Models;
 
 use Config;
-use Dot\Auth\Models\Auth;
 use Dot\Platform\Model;
 use Exception;
 use File;
+use Illuminate\Support\Facades\Auth;
 use Image;
 use Request;
 use Response;
