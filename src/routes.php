@@ -4,23 +4,24 @@
  * WEB
  */
 
-Route::group(array(
+Route::group([
     "prefix" => ADMIN,
-    "middleware" => ["web", "auth"],
-        ), function($route) {
-        $route->group(array("prefix" => "media"), function($route) {
-        $route->any('/get/{offset?}/{type?}/{q?}', array("as" => "admin.media.index", "uses" => "Dot\Media\Controllers\MediaController@index"));
-        $route->any('/save_gallery', array("as" => "admin.media.save_gallery", "uses" => "Dot\Media\Controllers\MediaController@save_gallery"));
-        $route->any('/save', array("as" => "admin.media.save", "uses" => "Dot\Media\Controllers\MediaController@save"));
-        $route->any('/delete', array("as" => "admin.media.delete", "uses" => "Dot\Media\Controllers\MediaController@delete"));
-        $route->any('/upload', array("as" => "admin.media.upload", "uses" => "Dot\Media\Controllers\MediaController@upload"));
-        $route->any('/download', array("as" => "admin.media.download", "uses" => "Dot\Media\Controllers\MediaController@download"));
-        $route->any('/link', array("as" => "admin.media.link", "uses" => "Dot\Media\Controllers\MediaController@link"));
-        $route->any('/crop', array("as" => "admin.media.crop", "uses" => "Dot\Media\Controllers\MediaController@crop"));
-        $route->any('/watermark', array("as" => "admin.media.watermark", "uses" => "Dot\Media\Controllers\MediaController@watermark"));
-        $route->any('/galleries/create', array("as" => "admin.media.gallery_create", "uses" => "Dot\Media\Controllers\MediaController@gallery_create"));
-        $route->any('/galleries/delete', array("as" => "admin.media.gallery_delete", "uses" => "Dot\Media\Controllers\MediaController@gallery_delete"));
-        $route->any('/galleries/edit', array("as" => "admin.media.gallery_edit", "uses" => "Dot\Media\Controllers\MediaController@gallery_edit"));
+    "middleware" => ["web", "auth:backend"],
+    "namespace" => "Dot\\Media\\Controllers"
+], function ($route) {
+    $route->group(["prefix" => "media"], function ($route) {
+        $route->any('/get/{offset?}/{type?}/{q?}', ["as" => "admin.media.index", "uses" => "MediaController@index"]);
+        $route->any('/save_gallery', ["as" => "admin.media.save_gallery", "uses" => "MediaController@save_gallery"]);
+        $route->any('/save', ["as" => "admin.media.save", "uses" => "MediaController@save"]);
+        $route->any('/delete', ["as" => "admin.media.delete", "uses" => "MediaController@delete"]);
+        $route->any('/upload', ["as" => "admin.media.upload", "uses" => "MediaController@upload"]);
+        $route->any('/download', ["as" => "admin.media.download", "uses" => "MediaController@download"]);
+        $route->any('/link', ["as" => "admin.media.link", "uses" => "MediaController@link"]);
+        $route->any('/crop', ["as" => "admin.media.crop", "uses" => "MediaController@crop"]);
+        $route->any('/watermark', ["as" => "admin.media.watermark", "uses" => "MediaController@watermark"]);
+        $route->any('/galleries/create', ["as" => "admin.media.gallery_create", "uses" => "MediaController@gallery_create"]);
+        $route->any('/galleries/delete', ["as" => "admin.media.gallery_delete", "uses" => "MediaController@gallery_delete"]);
+        $route->any('/galleries/edit', ["as" => "admin.media.gallery_edit", "uses" => "MediaController@gallery_edit"]);
     });
 });
 
@@ -30,12 +31,13 @@ Route::group(array(
  */
 Route::group([
     "prefix" => API,
-    "middleware" => ["auth:api"]
+    "middleware" => ["auth:api"],
+    "namespace" => "Dot\\Media\\Controllers"
 ], function ($route) {
-        $route->get("/media/show", "MediaApiController@show");
-        $route->post("/media/create", "MediaApiController@create");
-        $route->post("/media/update", "MediaApiController@update");
-        $route->post("/media/destroy", "MediaApiController@destroy");
+    $route->get("/media/show", "MediaApiController@show");
+    $route->post("/media/create", "MediaApiController@create");
+    $route->post("/media/update", "MediaApiController@update");
+    $route->post("/media/destroy", "MediaApiController@destroy");
 });
 
 
