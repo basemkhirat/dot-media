@@ -1,6 +1,7 @@
 <?php
 
 return [
+
     "upload_files" => "Upload",
     "media" => "Media",
     "search_media" => "Search media ..",
@@ -72,6 +73,7 @@ return [
     "confirm_delete_file" => "Are you sure to delete theis file",
 
     "module" => "Media",
+
     "permissions" => [
         "manage_captions" => "Manage captions",
         "watermarking" => "Manage watermarking",

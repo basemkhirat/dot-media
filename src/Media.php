@@ -4,7 +4,7 @@ namespace Dot\Media;
 
 use Aws\Laravel\AwsFacade;
 use Aws\Laravel\AwsServiceProvider;
-
+use Dot\Options\Facades\Option;
 use Intervention\Image\Facades\Image;
 use Intervention\Image\ImageServiceProvider;
 
@@ -26,6 +26,13 @@ class Media extends \Dot\Platform\Plugin
 
         parent::boot();
 
+        Option::page("media", function ($option) {
+            $option->title(trans("media::options.media_options"))
+                ->icon("fa-camera")
+                ->order(1)
+                ->view("media::options");
+        });
+
         $media_path = config("media.drivers.local.path");
 
         if (!$media_path) {
@@ -38,5 +45,5 @@ class Media extends \Dot\Platform\Plugin
 
         require_once $this->getPath("helpers.php");
     }
-
+    
 }
