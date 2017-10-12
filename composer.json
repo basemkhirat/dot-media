@@ -14,9 +14,5 @@
         "psr-4": {
             "Dot\\Media\\": "src"
         }
-    },
-    "config": {
-        "preferred-install": "dist"
-    },
-    "minimum-stability" : "dev"
+    }
 }
