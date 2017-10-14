@@ -41,7 +41,7 @@ class MediaApiController extends APIController
 
         $query = Media::orderBy($sort_by, $sort_direction);
 
-        if ($request->has("q")) {
+        if ($request->filled("q")) {
             $query->search($request->get("q"));
         }
 
@@ -80,7 +80,7 @@ class MediaApiController extends APIController
         switch ($source) {
             case "data":
 
-                if (!$request->has("data")) {
+                if (!$request->filled("data")) {
                     return $this->error("Missing media data");
                 }
 
@@ -90,7 +90,7 @@ class MediaApiController extends APIController
 
             case "url":
 
-                if (!$request->has("url")) {
+                if (!$request->filled("url")) {
                     return $this->error("Missing media url");
                 }
 
@@ -100,7 +100,7 @@ class MediaApiController extends APIController
 
             case "youtube":
 
-                if (!$request->has("youtube_url")) {
+                if (!$request->filled("youtube_url")) {
                     return $this->error("Missing youtube_url");
                 }
 
@@ -110,7 +110,7 @@ class MediaApiController extends APIController
 
             case "soundcloud":
 
-                if (!$request->has("soundcloud_url")) {
+                if (!$request->filled("soundcloud_url")) {
                     return $this->error("Missing soundcloud_url");
                 }
 

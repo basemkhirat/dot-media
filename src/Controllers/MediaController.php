@@ -53,7 +53,7 @@ class MediaController extends Controller
         }
 
 
-        if (Request::has("id")) {
+        if (Request::filled("id")) {
             $query->where("id", "=", Request::get("id"));
         }
 

@@ -45,5 +45,33 @@ class Media extends \Dot\Platform\Plugin
 
         require_once $this->getPath("helpers.php");
     }
-    
+
+    function install($command)
+    {
+        parent::install($command);
+
+        Option::set("media_allowed_file_types", "jpg,png,jpeg,bmp,gif,zip,doc,docx,rar,zip,pdf,txt,csv,xls");
+        Option::set("media_max_file_size", 512000);
+        Option::set("media_max_width", 2500);
+        Option::set("media_thumbnails", 0);
+        Option::set("media_resize_mode", "resize");
+        Option::set("media_resize_background_color", "#ffffff");
+        Option::set("media_resize_gradient_first_color", "#ffffff");
+        Option::set("media_resize_gradient_second_color", "#000000");
+    }
+
+    function uninstall($command)
+    {
+        parent::uninstall($command);
+
+        Option::delete("media_allowed_file_types");
+        Option::delete("media_max_file_size");
+        Option::delete("media_max_width");
+        Option::delete("media_thumbnails");
+        Option::delete("media_resize_mode");
+        Option::delete("media_resize_background_color");
+        Option::delete("media_resize_gradient_first_color");
+        Option::delete("media_resize_gradient_second_color");
+
+    }
 }
