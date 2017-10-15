@@ -177,7 +177,7 @@
 </div>
 
 
-@push("header")
+@section("head")
 
     <link href="{{ assets('admin::tagit/jquery.tagit.css') }}" rel="stylesheet" type="text/css"/>
     <link href="{{ assets('admin::tagit/tagit.ui-zendesk.css') }}" rel="stylesheet" type="text/css"/>
@@ -191,9 +191,9 @@
 
     </style>
 
-@endpush
+@stop
 
-@push("footer")
+@section("footer")
 
     <script src="{{ assets('admin::tagit/tag-it.js') }}" type="text/javascript"></script>
     <script src="{{ assets('admin::js/plugins/colorpicker/bootstrap-colorpicker.min.js') }}"></script>
@@ -264,4 +264,4 @@
 
     </script>
 
-@endpush
+@stop
