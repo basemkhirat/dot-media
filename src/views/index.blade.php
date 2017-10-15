@@ -21,7 +21,7 @@
 
                     <div class="dz-thumbnail">
 
-                        @if (in_array($row->type, array("video", "audio"))) 
+                        @if (in_array($row->type, array("video", "audio")))
                             <i class="vid fa fa-play-circle"></i>
                         @endif
 

@@ -99,6 +99,44 @@ class MediaController extends Controller
         }
     }
 
+    /**
+     * Add watermark to images
+     * @return void
+     */
+    function watermark()
+    {
+
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+
+            if (!File::exists(UPLOADS_PATH . "/" . $_POST['path'])) {
+                $this->download($_POST['amazon_path']);
+            }
+
+            $sizes = Config::get("media.sizes");
+
+            foreach ($sizes as $size => $dimensions) {
+
+                $img = Image::make(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
+                $img->insert('admin/watermarks/text_' . $size . '.png', "center", 0, 0);
+                $img->save(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
+
+                $img = Image::make(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
+                $img->insert('admin/watermarks/logo_' . $size . '.png', "bottom-left", 0, 0);
+                $img->save(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
+
+                if (strstr($_POST['amazon_path'], "/")) {
+                    $parts = explode("/", $_POST['amazon_path']);
+                    @s3_save($parts[0] . "/" . $parts[1] . "/" . $size . "-" . $_POST['path']);
+                }
+            }
+
+            echo json_encode(array(
+                "path" => $_POST['path']
+            ));
+
+            exit;
+        }
+    }
 
     /**
      * Download media
@@ -145,45 +183,6 @@ class MediaController extends Controller
         }
 
         return json_encode($sizes);
-    }
-
-    /**
-     * Add watermark to images
-     * @return void
-     */
-    function watermark()
-    {
-
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-
-            if (!File::exists(UPLOADS_PATH . "/" . $_POST['path'])) {
-                $this->download($_POST['amazon_path']);
-            }
-
-            $sizes = Config::get("media.sizes");
-
-            foreach ($sizes as $size => $dimensions) {
-
-                $img = Image::make(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-                $img->insert('admin/watermarks/text_' . $size . '.png', "center", 0, 0);
-                $img->save(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-
-                $img = Image::make(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-                $img->insert('admin/watermarks/logo_' . $size . '.png', "bottom-left", 0, 0);
-                $img->save(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-
-                if (strstr($_POST['amazon_path'], "/")) {
-                    $parts = explode("/", $_POST['amazon_path']);
-                    @s3_save($parts[0] . "/" . $parts[1] . "/" . $size . "-" . $_POST['path']);
-                }
-            }
-
-            echo json_encode(array(
-                "path" => $_POST['path']
-            ));
-
-            exit;
-        }
     }
 
     /**

@@ -35,7 +35,7 @@
 
         </ul>
 
-            <span class="file_manager_close">
+        <span class="file_manager_close">
         <i class="fa fa-times"></i>
     </span>
 
@@ -296,7 +296,7 @@
                                     <input class="form-control"
                                            placeholder="{{ trans("media::media.search_media") }}"
                                            value="" id="file_query" name="q">
-                                        <span class="input-group-btn">
+                                    <span class="input-group-btn">
                                             <button type="submit" class="btn btn-primary">
                                                 <i class="fa fa-search"></i>
                                             </button>
@@ -317,7 +317,7 @@
                                         id="delete_selected_media"
                                         data-message="{{ trans("media::media.confirm_delete_files") }}">
                                     <i class="fa fa-trash"></i>
-                                        <span class="hidden-xs">
+                                    <span class="hidden-xs">
                                     {{ trans("media::media.delete") }}
                                             </span>
                                 </button>
@@ -474,7 +474,7 @@
                                         <input name="q" id="gallery_query" value=""
                                                placeholder="{{ trans("media::media.search_galleries") }}"
                                                class="form-control">
-                                <span class="input-group-btn">
+                                        <span class="input-group-btn">
                                     <button class="btn btn-primary" type="submit">
                                         <i class="fa fa-search"></i>
                                     </button>
@@ -499,7 +499,8 @@
 
                                             <div class="modal-header">
                                                 <button type="button" class="close" data-dismiss="modal"
-                                                        aria-hidden="true">&times;</button>
+                                                        aria-hidden="true">&times;
+                                                </button>
                                                 <h4 class="modal-title"
                                                     id="myModalLabel">{{ trans("media::media.add_new_gallery") }}</h4>
                                             </div>
@@ -544,7 +545,8 @@
 
                                             <div class="modal-header">
                                                 <button type="button" class="close" data-dismiss="modal"
-                                                        aria-hidden="true">&times;</button>
+                                                        aria-hidden="true">&times;
+                                                </button>
                                                 <h4 class="modal-title"
                                                     id="editGalleryLabel">{{ trans("media::media.edit_gallery") }}</h4>
                                             </div>

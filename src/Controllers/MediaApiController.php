@@ -2,9 +2,9 @@
 
 namespace Dot\Media\Controllers;
 
-use Illuminate\Http\Request;
 use Dot\Media\Models\Media;
 use Dot\Platform\APIController;
+use Illuminate\Http\Request;
 
 /**
  * Class MediaApiController

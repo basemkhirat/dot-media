@@ -8,16 +8,17 @@
 
                         <div class="form-group">
                             <label
-                                    for="allowed_file_types">{{ trans("media::options.attributes.allowed_file_types") }}</label>
+                                for="allowed_file_types">{{ trans("media::options.attributes.allowed_file_types") }}</label>
                             <br/>
-                            <input type="hidden" name="option[media_allowed_file_types]" id="allowed_file_types" required="required"
+                            <input type="hidden" name="option[media_allowed_file_types]" id="allowed_file_types"
+                                   required="required"
                                    value="{{ Request::old('option.media_allowed_file_types', option('media_allowed_file_types')) }}">
                             <ul id="mytags"></ul>
                         </div>
 
                         <div class="form-group">
                             <label
-                                    for="max_file_size">{{ trans("media::options.attributes.max_file_size") }}</label>
+                                for="max_file_size">{{ trans("media::options.attributes.max_file_size") }}</label>
                             <div class="input-group m-b">
                                 <input name="option[media_max_file_size]" type="number" step="1" min="1"
                                        value="{{ Request::old('option.media_max_file_size', option('media_max_file_size')) }}"
@@ -25,13 +26,13 @@
                                        required="required"
                                        placeholder="{{ trans("media::options.attributes.max_file_size") }}">
                                 <span
-                                        class="input-group-addon">{{ trans("media::options.kilobytes") }}</span>
+                                    class="input-group-addon">{{ trans("media::options.kilobytes") }}</span>
                             </div>
                         </div>
 
                         <div class="form-group">
                             <label
-                                    for="max_width">{{ trans("media::options.attributes.max_width") }}</label>
+                                for="max_width">{{ trans("media::options.attributes.max_width") }}</label>
                             <div class="input-group m-b">
                                 <input name="option[media_max_width]" required="required" type="number" step="1" min="1"
                                        value="{{ Request::old('option.media_max_width', option('media_max_width')) }}"
@@ -53,8 +54,9 @@
                                 }}</label>
                             <div class="col-sm-2">
                                 <input @if (option("media_thumbnails", 0)) checked="checked" @endif
-                                type="checkbox" value="1" class="switcher switcher-sm thumbnail_check" />
-                                <input type="hidden" name="option[media_thumbnails]" value="{{ option("media_thumbnails", 0) }}">
+                                type="checkbox" value="1" class="switcher switcher-sm thumbnail_check"/>
+                                <input type="hidden" name="option[media_thumbnails]"
+                                       value="{{ option("media_thumbnails", 0) }}">
                             </div>
                         </div>
 
@@ -62,7 +64,7 @@
 
                         <div class="form-group">
                             <label
-                                    for="media_resize_mode">{{ trans("media::options.attributes.resize_mode")
+                                for="media_resize_mode">{{ trans("media::options.attributes.resize_mode")
                                 }}</label>
                             <select id="media_resize_mode" class="form-control chosen-select chosen-rtl"
                                     name="option[media_resize_mode]">
@@ -77,7 +79,7 @@
 
                         <div class="form-group color-background-area" style="display: none">
                             <label
-                                    for="resize_background_color">{{
+                                for="resize_background_color">{{
                                 trans("media::options.attributes.resize_background_color") }}</label>
                             <input name="option[media_resize_background_color]" type="text"
                                    value="{{ Request::old("option.media_resize_background_color", option("media_resize_background_color")) }}"
@@ -89,7 +91,7 @@
 
                             <div class="form-group col-md-6">
                                 <label
-                                        for="resize_gradient_first_color">{{
+                                    for="resize_gradient_first_color">{{
                                     trans("media::options.attributes.resize_gradient_first_color") }}</label>
                                 <input name="option[media_resize_gradient_first_color]" type="text"
                                        value="{{ Request::old('option.media_resize_gradient_first_color', option('media_resize_gradient_first_color')) }}"
@@ -99,7 +101,7 @@
 
                             <div class="form-group col-md-6">
                                 <label
-                                        for="resize_gradient_second_color">{{ trans("media::options.attributes.resize_gradient_second_color") }}</label>
+                                    for="resize_gradient_second_color">{{ trans("media::options.attributes.resize_gradient_second_color") }}</label>
                                 <input name="option[media_resize_gradient_second_color]" type="text"
                                        value="{{ Request::old('option.media_resize_gradient_second_color', option('media_resize_gradient_second_color')) }}"
                                        class="form-control color-input"
@@ -124,15 +126,15 @@
                                        for="s3_status">{{ trans("media::options.attributes.s3_status") }}</label>
                                 <div class="col-sm-2">
                                     <input @if (option("media.s3.status")) checked="checked" @endif
-                        type="checkbox" id="s3_status" name="s3_status" value="1"
-                               class="switcher switcher-sm">
-                    </div>
+                    type="checkbox" id="s3_status" name="s3_status" value="1"
+                           class="switcher switcher-sm">
                 </div>
+            </div>
 
-                <div class="form-group">
+            <div class="form-group">
 
-                    <label for="s3_bucket"
-                           col-sm-10>{{ trans("media::options.attributes.s3_bucket") }}</label>
+                <label for="s3_bucket"
+                       col-sm-10>{{ trans("media::options.attributes.s3_bucket") }}</label>
 
                                 <input name="s3_bucket" type="text"
                                        value="{{ @Request::old(" s3_bucket", option("media.s3.bucket")) }}"
@@ -156,14 +158,14 @@
                                 <div class="col-sm-2">
                                     <input
                                             @if (option("media.s3.delete_locally")) checked="checked" @endif
-                        type="checkbox" id="s3_delete_locally" name="s3_delete_locally"
-                                value="1"
-                                class="switcher switcher-sm">
-                    </div>
+                    type="checkbox" id="s3_delete_locally" name="s3_delete_locally"
+                            value="1"
+                            class="switcher switcher-sm">
                 </div>
+            </div>
 
-            </fieldset>
-        </div>
+        </fieldset>
+    </div>
 
 -->
                 </div>

@@ -29,7 +29,7 @@ return [
     "save_to_media" => "تحميل",
     "add_external_link" => "أضف رابط خارجى",
     "files" => "ملفات",
-    
+
     "no_galleries_added" => "لا توجد ألبومات مضافة حتى الآن",
     "add_new_gallery" => "أضف ألبوم جديد",
     "gallery_name" => "إسم الألبوم",
@@ -56,8 +56,8 @@ return [
 
     "supported_links" => "الروابط المدعومة",
     "external_links" => "روابط خارجية",
-    "youtube"  => "YouTube",
-    "soundcloud"  => "SoundCloud",
+    "youtube" => "YouTube",
+    "soundcloud" => "SoundCloud",
 
     "processing" => "جاري العمل ...",
 

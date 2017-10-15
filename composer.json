@@ -1,8 +1,15 @@
 {
-
     "name": "dot/media",
-    "description": "The media module of dot/platform",
-    "keywords": ["framework", "laravel", "cms", "plugins"],
+    "description": "The media plugin of dot/platform",
+    "keywords": [
+        "framework",
+        "laravel",
+        "cms",
+        "plugins",
+        "platform",
+        "dot",
+        "media"
+    ],
     "license": "MIT",
     "type": "package",
     "require": {

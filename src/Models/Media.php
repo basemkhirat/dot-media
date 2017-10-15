@@ -141,51 +141,6 @@ class Media extends Model
     }
 
     /**
-     * check if an image
-     * @param $extension
-     * @return bool
-     */
-    function isImage($extension)
-    {
-
-        if (in_array(strtolower($extension), array("jpg", "jpeg", "gif", "png", "bmp"))) {
-            return true;
-        }
-
-        return false;
-
-    }
-
-
-    /**
-     * delete file from storage
-     * @param $filename
-     */
-    function deleteHard($filename)
-    {
-
-        $file_directory = UPLOADS_PATH . date("/Y/m");
-
-        if (File::exists($file_directory . "/" . $filename)) {
-
-            unlink($file_directory . "/" . $filename);
-
-            $parts = explode(".", $filename);
-            $extension = end($parts);
-
-            if ($this->isImage($extension)) {
-                $sizes = Config::get("media.sizes");
-                foreach ($sizes as $size => $dimensions) {
-
-                    if (File::exists($file_directory . "/" . $size . "-" . $filename)) {
-                        @unlink(uploads_path($file_directory . "/" . $size . "-" . $filename));
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * reize if image exceeds max width
      * @param $filename
      * @return bool
@@ -218,6 +173,21 @@ class Media extends Model
         }
     }
 
+    /**
+     * check if an image
+     * @param $extension
+     * @return bool
+     */
+    function isImage($extension)
+    {
+
+        if (in_array(strtolower($extension), array("jpg", "jpeg", "gif", "png", "bmp"))) {
+            return true;
+        }
+
+        return false;
+
+    }
 
     /**
      * create thumbnails
@@ -327,6 +297,84 @@ class Media extends Model
         }
 
 
+    }
+
+    /**
+     * Generates a gradient image
+     * @param int $w
+     * @param int $h
+     * @param array $c
+     * @param bool $hex
+     * @return resource
+     */
+    function gradient($w = 100, $h = 100, $c = array('#FFFFFF', '#FF0000', '#00FF00', '#0000FF'), $hex = true)
+    {
+
+        $im = imagecreatetruecolor($w, $h);
+
+        if ($hex) {  // convert hex-values to rgb
+            for ($i = 0; $i <= 3; $i++) {
+                $c[$i] = $this->hex2rgb($c[$i]);
+            }
+        }
+
+        $rgb = $c[0]; // start with top left color
+        for ($x = 0; $x <= $w; $x++) { // loop columns
+            for ($y = 0; $y <= $h; $y++) { // loop rows
+                // set pixel color
+                $col = imagecolorallocate($im, $rgb[0], $rgb[1], $rgb[2]);
+                imagesetpixel($im, $x - 1, $y - 1, $col);
+                // calculate new color
+                for ($i = 0; $i <= 2; $i++) {
+                    $rgb[$i] =
+                        $c[0][$i] * (($w - $x) * ($h - $y) / ($w * $h)) +
+                        $c[1][$i] * ($x * ($h - $y) / ($w * $h)) +
+                        $c[2][$i] * (($w - $x) * $y / ($w * $h)) +
+                        $c[3][$i] * ($x * $y / ($w * $h));
+                }
+            }
+        }
+        return $im;
+    }
+
+    /**
+     * @param $hex
+     * @return mixed
+     */
+    function hex2rgb($hex)
+    {
+        $rgb[0] = hexdec(substr($hex, 1, 2));
+        $rgb[1] = hexdec(substr($hex, 3, 2));
+        $rgb[2] = hexdec(substr($hex, 5, 2));
+        return ($rgb);
+    }
+
+    /**
+     * delete file from storage
+     * @param $filename
+     */
+    function deleteHard($filename)
+    {
+
+        $file_directory = UPLOADS_PATH . date("/Y/m");
+
+        if (File::exists($file_directory . "/" . $filename)) {
+
+            unlink($file_directory . "/" . $filename);
+
+            $parts = explode(".", $filename);
+            $extension = end($parts);
+
+            if ($this->isImage($extension)) {
+                $sizes = Config::get("media.sizes");
+                foreach ($sizes as $size => $dimensions) {
+
+                    if (File::exists($file_directory . "/" . $size . "-" . $filename)) {
+                        @unlink(uploads_path($file_directory . "/" . $size . "-" . $filename));
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -471,35 +519,6 @@ class Media extends Model
     }
 
     /**
-     * Saving base64 data filesystem
-     * @param $content
-     * @param null $extension
-     * @param string $guard
-     * @return Media
-     */
-    function saveContent($content, $extension = NULL, $guard = "backend")
-    {
-        $content = base64_decode($content);
-        return $this->saveData($content, $extension, $guard);
-    }
-
-    /**
-     * check if file encoded with base64
-     * @param $data
-     * @return bool
-     */
-    function isBase64($data)
-    {
-
-        if (preg_match('%^[a-zA-Z0-9/+]*={0,2}$%', $data)) {
-            return TRUE;
-        } else {
-            return FALSE;
-        }
-
-    }
-
-    /**
      * @param $data
      * @param null $extension
      * @param string $guard
@@ -574,53 +593,32 @@ class Media extends Model
     }
 
     /**
-     * Generates a gradient image
-     * @param int $w
-     * @param int $h
-     * @param array $c
-     * @param bool $hex
-     * @return resource
+     * Saving base64 data filesystem
+     * @param $content
+     * @param null $extension
+     * @param string $guard
+     * @return Media
      */
-    function gradient($w = 100, $h = 100, $c = array('#FFFFFF', '#FF0000', '#00FF00', '#0000FF'), $hex = true)
+    function saveContent($content, $extension = NULL, $guard = "backend")
     {
-
-        $im = imagecreatetruecolor($w, $h);
-
-        if ($hex) {  // convert hex-values to rgb
-            for ($i = 0; $i <= 3; $i++) {
-                $c[$i] = $this->hex2rgb($c[$i]);
-            }
-        }
-
-        $rgb = $c[0]; // start with top left color
-        for ($x = 0; $x <= $w; $x++) { // loop columns
-            for ($y = 0; $y <= $h; $y++) { // loop rows
-                // set pixel color
-                $col = imagecolorallocate($im, $rgb[0], $rgb[1], $rgb[2]);
-                imagesetpixel($im, $x - 1, $y - 1, $col);
-                // calculate new color
-                for ($i = 0; $i <= 2; $i++) {
-                    $rgb[$i] =
-                        $c[0][$i] * (($w - $x) * ($h - $y) / ($w * $h)) +
-                        $c[1][$i] * ($x * ($h - $y) / ($w * $h)) +
-                        $c[2][$i] * (($w - $x) * $y / ($w * $h)) +
-                        $c[3][$i] * ($x * $y / ($w * $h));
-                }
-            }
-        }
-        return $im;
+        $content = base64_decode($content);
+        return $this->saveData($content, $extension, $guard);
     }
 
     /**
-     * @param $hex
-     * @return mixed
+     * check if file encoded with base64
+     * @param $data
+     * @return bool
      */
-    function hex2rgb($hex)
+    function isBase64($data)
     {
-        $rgb[0] = hexdec(substr($hex, 1, 2));
-        $rgb[1] = hexdec(substr($hex, 3, 2));
-        $rgb[2] = hexdec(substr($hex, 5, 2));
-        return ($rgb);
+
+        if (preg_match('%^[a-zA-Z0-9/+]*={0,2}$%', $data)) {
+            return TRUE;
+        } else {
+            return FALSE;
+        }
+
     }
 
 

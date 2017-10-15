@@ -27,8 +27,8 @@ return [
     "save_to_media" => "Save to media",
     "add_external_link" => "Type an external link",
     "files" => "files",
-    
-    
+
+
     "no_galleries_added" => "No galleries have been added",
     "add_new_gallery" => "Add new gallery",
     "gallery_name" => "Gallery name",
@@ -59,8 +59,8 @@ return [
 
     "supported_links" => "Supported links to grab",
     "external_links" => "External links (images, files, ..)",
-    "youtube"  => "YouTube",
-    "soundcloud"  => "SoundCloud",
+    "youtube" => "YouTube",
+    "soundcloud" => "SoundCloud",
 
     "invalid_link" => "Error grabbing this link",
     "required_link" => "Link is required",
