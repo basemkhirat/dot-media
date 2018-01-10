@@ -15,29 +15,29 @@ use Validator;
 use View;
 
 
-/**
+/*
  * Class Media
  * @package Dot\Media\Models
  */
 class Media extends Model
 {
 
-    /**
+    /*
      * @var string
      */
     protected $table = 'media';
 
-    /**
+    /*
      * @var string
      */
     protected $primaryKey = 'id';
 
-    /**
+    /*
      * @var array
      */
     protected $searchable = ["title", "description"];
 
-    /**
+    /*
      * Validating file before upload
      * @param $file
      * @param array $types
@@ -69,7 +69,7 @@ class Media extends Model
         return $validator;
     }
 
-    /**
+    /*
      * Upoading file and save it
      * @param $file
      * @return mixed
@@ -140,7 +140,7 @@ class Media extends Model
         return $media->id;
     }
 
-    /**
+    /*
      * reize if image exceeds max width
      * @param $filename
      * @return bool
@@ -173,7 +173,7 @@ class Media extends Model
         }
     }
 
-    /**
+    /*
      * check if an image
      * @param $extension
      * @return bool
@@ -189,7 +189,7 @@ class Media extends Model
 
     }
 
-    /**
+    /*
      * create thumbnails
      * @param $filename
      * @param int $s3_save
@@ -299,7 +299,7 @@ class Media extends Model
 
     }
 
-    /**
+    /*
      * Generates a gradient image
      * @param int $w
      * @param int $h
@@ -337,7 +337,7 @@ class Media extends Model
         return $im;
     }
 
-    /**
+    /*
      * @param $hex
      * @return mixed
      */
@@ -349,7 +349,7 @@ class Media extends Model
         return ($rgb);
     }
 
-    /**
+    /*
      * delete file from storage
      * @param $filename
      */
@@ -377,7 +377,7 @@ class Media extends Model
         }
     }
 
-    /**
+    /*
      * create response ajax request
      * @return stdClass
      */
@@ -434,7 +434,7 @@ class Media extends Model
 
     }
 
-    /**
+    /*
      * grabbing youtube links
      * @param string $link
      * @return stdClass
@@ -463,7 +463,7 @@ class Media extends Model
         return $media;
     }
 
-    /**
+    /*
      * grabbing soundcloud links
      * @param string $link
      * @return stdClass
@@ -492,7 +492,7 @@ class Media extends Model
 
     }
 
-    /**
+    /*
      * grabbing files using http request
      * @param $link
      * @param string $guard
@@ -518,7 +518,7 @@ class Media extends Model
 
     }
 
-    /**
+    /*
      * @param $data
      * @param null $extension
      * @param string $guard
@@ -592,7 +592,7 @@ class Media extends Model
 
     }
 
-    /**
+    /*
      * Saving base64 data filesystem
      * @param $content
      * @param null $extension
@@ -605,7 +605,7 @@ class Media extends Model
         return $this->saveData($content, $extension, $guard);
     }
 
-    /**
+    /*
      * check if file encoded with base64
      * @param $data
      * @return bool

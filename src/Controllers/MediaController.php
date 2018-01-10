@@ -11,21 +11,21 @@ use Response;
 use stdClass;
 use View;
 
-/**
+/*
  * Class MediaController
  * @package Dot\Media\Controllers
  */
 class MediaController extends Controller
 {
 
-    /**
+    /*
      * View payload
      * @var array
      */
     public $data = [];
 
 
-    /**
+    /*
      * Show all media
      * @param int $page
      * @param string $type
@@ -73,7 +73,7 @@ class MediaController extends Controller
     }
 
 
-    /**
+    /*
      * Save links to media
      * @accept youtube, soundcloud and direct static links
      * @return mixed
@@ -99,7 +99,7 @@ class MediaController extends Controller
         }
     }
 
-    /**
+    /*
      * Add watermark to images
      * @return void
      */
@@ -138,7 +138,7 @@ class MediaController extends Controller
         }
     }
 
-    /**
+    /*
      * Download media
      * @return string
      */
@@ -185,7 +185,7 @@ class MediaController extends Controller
         return json_encode($sizes);
     }
 
-    /**
+    /*
      * Crop images
      * @return void
      */
@@ -240,7 +240,7 @@ class MediaController extends Controller
         exit;
     }
 
-    /**
+    /*
      * Upload files from local computer
      * @return mixed
      */
@@ -291,7 +291,7 @@ class MediaController extends Controller
         return Response::json(array('files' => array($row)), 200);
     }
 
-    /**
+    /*
      * Create a new gallery
      * @return void
      */
@@ -335,7 +335,7 @@ class MediaController extends Controller
         echo json_encode(array("gallery_id" => $gallery_id, "gallery_type" => $type));
     }
 
-    /**
+    /*
      * Create image thumbnail
      * @param $filename
      * @param int $s3_save
@@ -455,7 +455,7 @@ class MediaController extends Controller
         }
     }
 
-    /**
+    /*
      * Delete gallery
      * @return void
      */
@@ -472,7 +472,7 @@ class MediaController extends Controller
         }
     }
 
-    /**
+    /*
      * Delete media
      * @return void
      */
@@ -487,7 +487,7 @@ class MediaController extends Controller
         }
     }
 
-    /**
+    /*
      * Download file
      * @return void
      */
@@ -503,7 +503,7 @@ class MediaController extends Controller
         }
     }
 
-    /**
+    /*
      * Delete media
      * @return void
      */

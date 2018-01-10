@@ -1,6 +1,6 @@
 <?php
 
-/**
+/*
  * @param string $file
  * @return string
  */
