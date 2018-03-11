@@ -19,6 +19,7 @@ use View;
  * Class Media
  * @package Dot\Media\Models
  */
+
 class Media extends Model
 {
 
@@ -412,8 +413,8 @@ class Media extends Model
             $row->url = $media->path;
         }
 
-        $row->media = array(
-            "files" => array(0 => (object)array(
+        $row->files = [
+            0 => (object)[
                 "id" => $media->id,
                 "provider" => $media->provider,
                 "provider_id" => $media->provider_id,
@@ -427,8 +428,8 @@ class Media extends Model
                 "created_at" => $media->created_at,
                 "updated_at" => $media->updated_at,
                 "user_id" => Auth::user()->id
-            ))
-        );
+            ]
+        ];
 
         return $row;
 
@@ -562,9 +563,10 @@ class Media extends Model
 
             File::makeDirectory(UPLOADS_PATH . "/" . date("Y/m"), 0777, true, true);
 
+
             if (@copy($path, UPLOADS_PATH . date("/Y/m/") . $filename)) {
 
-                s3_save(date("Y/m/") . $filename);
+                // s3_save(date("Y/m/") . $filename);
 
                 $media = new Media();
 

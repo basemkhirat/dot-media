@@ -93,7 +93,7 @@ class MediaController extends Controller
                 $response = $media->saveLink($link)->response();
             }
 
-            $response = View::make("media::index", $response)->render();
+            $response->html = View::make("media::index", (array) $response)->render();
 
             return Response::json($response, 200);
         }
