@@ -203,6 +203,8 @@ class Media extends Model
 
         if (file_exists($file_directory . "/" . $filename)) {
 
+            $has_transperancy = $this->hasAlpha($file_directory . "/" . $filename);
+
             $sizes = config("media.sizes");
 
             $width = Image::make($file_directory . "/" . $filename)->width();
@@ -240,6 +242,8 @@ class Media extends Model
 
                 if ($resize_mode == "color_background") {
 
+                   // die("color_background");
+
                     $background_color = option("media_resize_background_color", "#000000");
 
                     $background = Image::canvas($dimensions[0], $dimensions[1], $background_color);
@@ -247,7 +251,6 @@ class Media extends Model
                     $image = Image::make($file_directory . "/" . $filename)
                         ->resize($new_width, $new_height, function ($constraint) {
                             $constraint->aspectRatio();
-                            //$constraint->upsize();
                         });
 
                     $background->insert($image, 'center');
@@ -273,18 +276,31 @@ class Media extends Model
 
                 if ($resize_mode == "blur_background") {
 
-                    $background = Image::make($file_directory . "/" . $filename)
-                        ->fit($dimensions[0], $dimensions[1])
-                        ->blur(100);
+                   if($has_transperancy){
 
-                    $image = Image::make($file_directory . "/" . $filename)
-                        ->resize($new_width, $new_height, function ($constraint) {
-                            $constraint->aspectRatio();
-                        });
+                       $background = Image::canvas($dimensions[0], $dimensions[1], "#ffffff");
 
-                    $background->insert($image, 'center');
-                    $background->save($file_directory . "/" . $size . "-" . $filename);
+                       $image = Image::make($file_directory . "/" . $filename)
+                           ->resize($new_width, $new_height, function ($constraint) {
+                               $constraint->aspectRatio();
+                           });
 
+                       $background->insert($image, 'center');
+                       $background->save($file_directory . "/" . $size . "-" . $filename);
+
+                   }else{
+                       $background = Image::make($file_directory . "/" . $filename)
+                           ->fit($dimensions[0], $dimensions[1])
+                           ->blur(100);
+
+                       $image = Image::make($file_directory . "/" . $filename)
+                           ->resize($new_width, $new_height, function ($constraint) {
+                               $constraint->aspectRatio();
+                           });
+
+                       $background->insert($image, 'center');
+                       $background->save($file_directory . "/" . $size . "-" . $filename);
+                   }
                 }
 
                 if ($s3_save) {
@@ -292,8 +308,11 @@ class Media extends Model
                 }
             }
         }
+    }
 
-
+    function hasAlpha($path)
+    {
+        return (ord(@file_get_contents($path, NULL, NULL, 25, 1)) == 6);
     }
 
     /*
