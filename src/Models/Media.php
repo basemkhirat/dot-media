@@ -199,7 +199,7 @@ class Media extends Model
     function set_sizes($filename, $s3_save = 1)
     {
 
-        if (!Config::get("media.thumbnails")) {
+        if (!Config::get("media_thumbnails")) {
             return false;
         }
 
@@ -212,7 +212,7 @@ class Media extends Model
             $width = Image::make($file_directory . "/" . $filename)->width();
             $height = Image::make($file_directory . "/" . $filename)->height();
 
-            $resize_mode = config("media.resize_mode", "resize_crop");
+            $resize_mode = config("media_resize_mode", "resize_crop");
 
             foreach ($sizes as $size => $dimensions) {
 
