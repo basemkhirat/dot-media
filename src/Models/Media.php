@@ -50,7 +50,7 @@ class Media extends Model
         if (count($types)) {
             $allowed_types = $types;
         } else {
-            $allowed_types = Config("media.allowed_file_types");
+            $allowed_types = option("media_allowed_file_types");
         }
 
         if (is_array($allowed_types)) {
@@ -58,7 +58,7 @@ class Media extends Model
         }
 
         $rules = array(
-            'files.0' => "mimes:" . $allowed_types . "|max:" . Config("media.max_file_size"),
+            'files.0' => "mimes:" . $allowed_types . "|max:" . option("media_max_file_size"),
         );
 
         $validator = Validator::make(Request::all(), $rules);
@@ -163,9 +163,9 @@ class Media extends Model
 
             $image_width = Image::make($file_directory . "/" . $filename)->width();
 
-            if ($image_width > Config::get("media.max_width")) {
+            if ($image_width > option("media_max_width")) {
                 Image::make($file_directory . "/" . $filename)
-                    ->resize(Config::get("media.max_width"), null, function ($constraint) {
+                    ->resize(option("media_max_width"), null, function ($constraint) {
                         $constraint->aspectRatio();
                         //$constraint->upsize();
                     })
@@ -199,20 +199,16 @@ class Media extends Model
     function set_sizes($filename, $s3_save = 1)
     {
 
-        if (!Config::get("media_thumbnails")) {
-            return false;
-        }
-
         $file_directory = UPLOADS_PATH . date("/Y/m");
 
         if (file_exists($file_directory . "/" . $filename)) {
 
-            $sizes = Config::get("media.sizes");
+            $sizes = config("media.sizes");
 
             $width = Image::make($file_directory . "/" . $filename)->width();
             $height = Image::make($file_directory . "/" . $filename)->height();
 
-            $resize_mode = config("media_resize_mode", "resize_crop");
+            $resize_mode = option("media_resize_mode", "resize_crop");
 
             foreach ($sizes as $size => $dimensions) {
 
@@ -244,7 +240,7 @@ class Media extends Model
 
                 if ($resize_mode == "color_background") {
 
-                    $background_color = config("media.resize_background_color", "#000000");
+                    $background_color = option("media_resize_background_color", "#000000");
 
                     $background = Image::canvas($dimensions[0], $dimensions[1], $background_color);
 
@@ -260,8 +256,8 @@ class Media extends Model
 
                 if ($resize_mode == "gradient_background") {
 
-                    $first_color = config("media.resize_gradient_first_color", "#000000");
-                    $second_color = config("media.resize_gradient_second_color", "#ffffff");
+                    $first_color = option("media_resize_gradient_first_color", "#000000");
+                    $second_color = option("media_resize_gradient_second_color", "#ffffff");
 
                     $background = Image::make($this->gradient($dimensions[0], $dimensions[1], array($first_color, $first_color, $second_color, $second_color)));
 
@@ -562,7 +558,6 @@ class Media extends Model
             $filename = time() * rand() . "." . strtolower($extension);
 
             File::makeDirectory(UPLOADS_PATH . "/" . date("Y/m"), 0777, true, true);
-
 
             if (@copy($path, UPLOADS_PATH . date("/Y/m/") . $filename)) {
 
