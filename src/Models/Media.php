@@ -289,6 +289,7 @@ class Media extends Model
                        $background->save($file_directory . "/" . $size . "-" . $filename);
 
                    }else{
+
                        $background = Image::make($file_directory . "/" . $filename)
                            ->fit($dimensions[0], $dimensions[1])
                            ->blur(100);
