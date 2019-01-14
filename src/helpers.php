@@ -1,6 +1,6 @@
 <?php
 
-/*
+/**
  * @param string $file
  * @return string
  */
@@ -103,7 +103,7 @@ if (!function_exists("thumbnail")) {
             return uploads_url($file_path);
         }
 
-        if (File::exists(public_path("plugins/admin/files/" . strtolower($ext) . ".png"))) {
+        if (File::exists(public_path("admin/files/" . strtolower($ext) . ".png"))) {
             return assets("admin::files/" . strtolower($ext) . ".png");
         } else {
             return assets($default);

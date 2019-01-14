@@ -6,13 +6,13 @@ use Dot\Media\Models\Media;
 use Dot\Platform\APIController;
 use Illuminate\Http\Request;
 
-/*
+/**
  * Class MediaApiController
  */
 class MediaApiController extends APIController
 {
 
-    /*
+    /**
      * MediaApiController constructor.
      */
     function __construct(Request $request)
@@ -21,7 +21,7 @@ class MediaApiController extends APIController
         // media are open permission
     }
 
-    /*
+    /**
      * List media resources
      * @param int $id (optional) The object identifier.
      * @param string $q (optional) The search query string.
@@ -55,7 +55,7 @@ class MediaApiController extends APIController
 
     }
 
-    /*
+    /**
      * Create a new media resource
      * @param string $source (required) The media source [data, url, youtube, soundcloud].
      * @param string $title (optional) The media title.
@@ -129,7 +129,7 @@ class MediaApiController extends APIController
 
     }
 
-    /*
+    /**
      * Update media resource by id
      * @param int $id (required) The media resource id.
      * @param string $title (optional) The media title.
@@ -158,7 +158,7 @@ class MediaApiController extends APIController
 
     }
 
-    /*
+    /**
      * Delete media resource by id
      * @param int $id (required) The media resource id.
      * @return \Illuminate\Http\JsonResponse

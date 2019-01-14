@@ -33,6 +33,7 @@
 
         </div>
     @endforeach
+
 @elseif(count($files) == 0 and $page == 1)
     <div class="no-media text-center">
         <i class="fa fa-file"></i>

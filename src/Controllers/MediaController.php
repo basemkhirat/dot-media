@@ -5,6 +5,9 @@ namespace Dot\Media\Controllers;
 use Config;
 use Dot\Media\Models\Media;
 use Dot\Platform\Controller;
+use Dot\Galleries\Models\Gallery;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Image;
 use Request;
 use Response;
@@ -93,7 +96,7 @@ class MediaController extends Controller
                 $response = $media->saveLink($link)->response();
             }
 
-            $response->html = View::make("media::index", (array) $response)->render();
+            $response->html = View::make("media::index", $response->media)->render();
 
             return Response::json($response, 200);
         }

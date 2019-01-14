@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 
 class CreateMediaTable extends Migration
 {
-    /*
+    /**
      * Run the migrations.
      *
      * @return void
@@ -32,7 +32,7 @@ class CreateMediaTable extends Migration
 
     }
 
-    /*
+    /**
      * Reverse the migrations.
      *
      * @return void

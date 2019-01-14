@@ -15,30 +15,29 @@ use Validator;
 use View;
 
 
-/*
+/**
  * Class Media
  * @package Dot\Media\Models
  */
-
 class Media extends Model
 {
 
-    /*
+    /**
      * @var string
      */
     protected $table = 'media';
 
-    /*
+    /**
      * @var string
      */
     protected $primaryKey = 'id';
 
-    /*
+    /**
      * @var array
      */
     protected $searchable = ["title", "description"];
 
-    /*
+    /**
      * Validating file before upload
      * @param $file
      * @param array $types
@@ -50,7 +49,7 @@ class Media extends Model
         if (count($types)) {
             $allowed_types = $types;
         } else {
-            $allowed_types = option("media_allowed_file_types");
+            $allowed_types = Config("media.allowed_file_types");
         }
 
         if (is_array($allowed_types)) {
@@ -58,7 +57,7 @@ class Media extends Model
         }
 
         $rules = array(
-            'files.0' => "mimes:" . $allowed_types . "|max:" . option("media_max_file_size"),
+            'files.0' => "mimes:" . $allowed_types . "|max:" . Config("media.max_file_size"),
         );
 
         $validator = Validator::make(Request::all(), $rules);
@@ -70,7 +69,7 @@ class Media extends Model
         return $validator;
     }
 
-    /*
+    /**
      * Upoading file and save it
      * @param $file
      * @return mixed
@@ -141,7 +140,7 @@ class Media extends Model
         return $media->id;
     }
 
-    /*
+    /**
      * reize if image exceeds max width
      * @param $filename
      * @return bool
@@ -163,9 +162,9 @@ class Media extends Model
 
             $image_width = Image::make($file_directory . "/" . $filename)->width();
 
-            if ($image_width > option("media_max_width")) {
+            if ($image_width > Config::get("media.max_width")) {
                 Image::make($file_directory . "/" . $filename)
-                    ->resize(option("media_max_width"), null, function ($constraint) {
+                    ->resize(Config::get("media.max_width"), null, function ($constraint) {
                         $constraint->aspectRatio();
                         //$constraint->upsize();
                     })
@@ -174,7 +173,7 @@ class Media extends Model
         }
     }
 
-    /*
+    /**
      * check if an image
      * @param $extension
      * @return bool
@@ -190,7 +189,7 @@ class Media extends Model
 
     }
 
-    /*
+    /**
      * create thumbnails
      * @param $filename
      * @param int $s3_save
@@ -199,18 +198,20 @@ class Media extends Model
     function set_sizes($filename, $s3_save = 1)
     {
 
+        if (!Config::get("media.thumbnails")) {
+            return false;
+        }
+
         $file_directory = UPLOADS_PATH . date("/Y/m");
 
         if (file_exists($file_directory . "/" . $filename)) {
 
-            $has_transperancy = $this->hasAlpha($file_directory . "/" . $filename);
-
-            $sizes = config("media.sizes");
+            $sizes = Config::get("media.sizes");
 
             $width = Image::make($file_directory . "/" . $filename)->width();
             $height = Image::make($file_directory . "/" . $filename)->height();
 
-            $resize_mode = option("media_resize_mode", "resize_crop");
+            $resize_mode = config("media.resize_mode", "resize_crop");
 
             foreach ($sizes as $size => $dimensions) {
 
@@ -242,15 +243,14 @@ class Media extends Model
 
                 if ($resize_mode == "color_background") {
 
-                   // die("color_background");
-
-                    $background_color = option("media_resize_background_color", "#000000");
+                    $background_color = config("media.resize_background_color", "#000000");
 
                     $background = Image::canvas($dimensions[0], $dimensions[1], $background_color);
 
                     $image = Image::make($file_directory . "/" . $filename)
                         ->resize($new_width, $new_height, function ($constraint) {
                             $constraint->aspectRatio();
+                            //$constraint->upsize();
                         });
 
                     $background->insert($image, 'center');
@@ -259,8 +259,8 @@ class Media extends Model
 
                 if ($resize_mode == "gradient_background") {
 
-                    $first_color = option("media_resize_gradient_first_color", "#000000");
-                    $second_color = option("media_resize_gradient_second_color", "#ffffff");
+                    $first_color = config("media.resize_gradient_first_color", "#000000");
+                    $second_color = config("media.resize_gradient_second_color", "#ffffff");
 
                     $background = Image::make($this->gradient($dimensions[0], $dimensions[1], array($first_color, $first_color, $second_color, $second_color)));
 
@@ -276,32 +276,18 @@ class Media extends Model
 
                 if ($resize_mode == "blur_background") {
 
-                   if($has_transperancy){
+                    $background = Image::make($file_directory . "/" . $filename)
+                        ->fit($dimensions[0], $dimensions[1])
+                        ->blur(100);
 
-                       $background = Image::canvas($dimensions[0], $dimensions[1], "#ffffff");
+                    $image = Image::make($file_directory . "/" . $filename)
+                        ->resize($new_width, $new_height, function ($constraint) {
+                            $constraint->aspectRatio();
+                        });
 
-                       $image = Image::make($file_directory . "/" . $filename)
-                           ->resize($new_width, $new_height, function ($constraint) {
-                               $constraint->aspectRatio();
-                           });
+                    $background->insert($image, 'center');
+                    $background->save($file_directory . "/" . $size . "-" . $filename);
 
-                       $background->insert($image, 'center');
-                       $background->save($file_directory . "/" . $size . "-" . $filename);
-
-                   }else{
-
-                       $background = Image::make($file_directory . "/" . $filename)
-                           ->fit($dimensions[0], $dimensions[1])
-                           ->blur(100);
-
-                       $image = Image::make($file_directory . "/" . $filename)
-                           ->resize($new_width, $new_height, function ($constraint) {
-                               $constraint->aspectRatio();
-                           });
-
-                       $background->insert($image, 'center');
-                       $background->save($file_directory . "/" . $size . "-" . $filename);
-                   }
                 }
 
                 if ($s3_save) {
@@ -309,14 +295,11 @@ class Media extends Model
                 }
             }
         }
+
+
     }
 
-    function hasAlpha($path)
-    {
-        return (ord(@file_get_contents($path, NULL, NULL, 25, 1)) == 6);
-    }
-
-    /*
+    /**
      * Generates a gradient image
      * @param int $w
      * @param int $h
@@ -354,7 +337,7 @@ class Media extends Model
         return $im;
     }
 
-    /*
+    /**
      * @param $hex
      * @return mixed
      */
@@ -366,7 +349,7 @@ class Media extends Model
         return ($rgb);
     }
 
-    /*
+    /**
      * delete file from storage
      * @param $filename
      */
@@ -394,7 +377,7 @@ class Media extends Model
         }
     }
 
-    /*
+    /**
      * create response ajax request
      * @return stdClass
      */
@@ -429,8 +412,8 @@ class Media extends Model
             $row->url = $media->path;
         }
 
-        $row->files = [
-            0 => (object)[
+        $row->media = array(
+            "files" => array(0 => (object)array(
                 "id" => $media->id,
                 "provider" => $media->provider,
                 "provider_id" => $media->provider_id,
@@ -444,14 +427,14 @@ class Media extends Model
                 "created_at" => $media->created_at,
                 "updated_at" => $media->updated_at,
                 "user_id" => Auth::user()->id
-            ]
-        ];
+            ))
+        );
 
         return $row;
 
     }
 
-    /*
+    /**
      * grabbing youtube links
      * @param string $link
      * @return stdClass
@@ -480,7 +463,7 @@ class Media extends Model
         return $media;
     }
 
-    /*
+    /**
      * grabbing soundcloud links
      * @param string $link
      * @return stdClass
@@ -509,7 +492,7 @@ class Media extends Model
 
     }
 
-    /*
+    /**
      * grabbing files using http request
      * @param $link
      * @param string $guard
@@ -535,7 +518,7 @@ class Media extends Model
 
     }
 
-    /*
+    /**
      * @param $data
      * @param null $extension
      * @param string $guard
@@ -544,7 +527,7 @@ class Media extends Model
     function saveData($data, $extension = NULL, $guard = "backend")
     {
 
-        $path = storage_path(str_random(20));
+        $path = storage_path("temp/" . str_random(20));
 
         File::put($path, $data);
 
@@ -581,7 +564,7 @@ class Media extends Model
 
             if (@copy($path, UPLOADS_PATH . date("/Y/m/") . $filename)) {
 
-                // s3_save(date("Y/m/") . $filename);
+                s3_save(date("Y/m/") . $filename);
 
                 $media = new Media();
 
@@ -609,7 +592,7 @@ class Media extends Model
 
     }
 
-    /*
+    /**
      * Saving base64 data filesystem
      * @param $content
      * @param null $extension
@@ -622,7 +605,7 @@ class Media extends Model
         return $this->saveData($content, $extension, $guard);
     }
 
-    /*
+    /**
      * check if file encoded with base64
      * @param $data
      * @return bool
