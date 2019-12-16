@@ -13,9 +13,9 @@
     "license": "MIT",
     "type": "package",
     "require": {
-        "dot/platform": "0.4.*",
-        "intervention/image": "2.*",
-        "aws/aws-sdk-php-laravel": "2.0"
+        "dot/platform": "0.5.*",
+        "intervention/image": "^2.5",
+        "aws/aws-sdk-php-laravel": "^3.4"
     },
     "autoload": {
         "psr-4": {
