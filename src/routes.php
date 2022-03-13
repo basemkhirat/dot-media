@@ -24,20 +24,3 @@ Route::group([
         $route->any('/galleries/edit', ["as" => "admin.media.gallery_edit", "uses" => "MediaController@gallery_edit"]);
     });
 });
-
-
-/*
- * API
- */
-Route::group([
-    "prefix" => API,
-    "middleware" => ["auth:api"],
-    "namespace" => "Dot\\Media\\Controllers"
-], function ($route) {
-    $route->get("/media/show", "MediaApiController@show");
-    $route->post("/media/create", "MediaApiController@create");
-    $route->post("/media/update", "MediaApiController@update");
-    $route->post("/media/destroy", "MediaApiController@destroy");
-});
-
-
