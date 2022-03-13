@@ -48,7 +48,7 @@
                     <div class="col-md-6">
 
 
-                        <div class="form-group switch-row">
+                        <!-- <div class="form-group switch-row">
                             <label class="col-sm-10 control-label"
                                    for="media_thumbnails">{{ trans("media::options.attributes.media_thumbnails")
                                 }}</label>
@@ -58,7 +58,7 @@
                                 <input type="hidden" name="option[media_thumbnails]"
                                        value="{{ option("media_thumbnails", 0) }}">
                             </div>
-                        </div>
+                        </div> -->
 
                         <br/>
 
@@ -202,14 +202,6 @@
 
         $(document).ready(function () {
 
-
-            var create_thumbnail_check = document.querySelector(".thumbnail_check");
-
-            create_thumbnail_check.onchange = function () {
-                $("[name=option\\[media_thumbnails\\]]").val(create_thumbnail_check.checked ? 1 : 0);
-            };
-
-            new Switchery(create_thumbnail_check);
 
             function switch_mode(mode) {
 

@@ -8,7 +8,7 @@
             <input type="hidden" name="media_type" value="{{ $row->type }}"/>
             <input type="hidden" name="media_provider" value="{{ $row->provider }}"/>
             <input type="hidden" name="media_provider_id" value="{{ $row->provider_id }}"/>
-            <input type="hidden" name="media_duration" value="{{ $row->duration }}"/>
+            <input type="hidden" name="media_duration" value="{{ format_duration($row->duration) }}"/>
             <input type="hidden" name="media_id" value="{{ $row->id }}"/>
             <input type="hidden" name="media_title" value="{{ $row->title }}"/>
             <input type="hidden" name="media_description" value="{{ $row->description }}"/>

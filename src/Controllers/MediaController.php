@@ -2,22 +2,15 @@
 
 namespace Dot\Media\Controllers;
 
-use Config;
 use Dot\Media\Models\Media;
 use Dot\Platform\Controller;
-use Dot\Galleries\Models\Gallery;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Image;
-use Request;
-use Response;
-use stdClass;
-use View;
+use Intervention\Image\Facades\Image;
 
 /*
  * Class MediaController
  * @package Dot\Media\Controllers
  */
+
 class MediaController extends Controller
 {
 
@@ -56,8 +49,8 @@ class MediaController extends Controller
         }
 
 
-        if (Request::filled("id")) {
-            $query->where("id", "=", Request::get("id"));
+        if (request()->filled("id")) {
+            $query->where("id", "=", request()->get("id"));
         }
 
         $files = $query->limit($limit)->skip($offset)->get();
@@ -72,7 +65,7 @@ class MediaController extends Controller
         $this->data["q"] = $q;
         $this->data["page"] = $page;
 
-        return View::make("media::index", $this->data);
+        return view()->make("media::index", $this->data);
     }
 
 
@@ -84,7 +77,7 @@ class MediaController extends Controller
     function link()
     {
 
-        if ($link = Request::get("link")) {
+        if ($link = request()->get("link")) {
 
             $media = new Media();
 
@@ -96,48 +89,9 @@ class MediaController extends Controller
                 $response = $media->saveLink($link)->response();
             }
 
-            $response->html = View::make("media::index", $response->media)->render();
+            $response->html = view()->make("media::index", $response->media)->render();
 
-            return Response::json($response, 200);
-        }
-    }
-
-    /*
-     * Add watermark to images
-     * @return void
-     */
-    function watermark()
-    {
-
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-
-            if (!File::exists(UPLOADS_PATH . "/" . $_POST['path'])) {
-                $this->download($_POST['amazon_path']);
-            }
-
-            $sizes = Config::get("media.sizes");
-
-            foreach ($sizes as $size => $dimensions) {
-
-                $img = Image::make(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-                $img->insert('admin/watermarks/text_' . $size . '.png', "center", 0, 0);
-                $img->save(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-
-                $img = Image::make(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-                $img->insert('admin/watermarks/logo_' . $size . '.png', "bottom-left", 0, 0);
-                $img->save(UPLOADS_PATH . "/" . $size . "-" . $_POST['path']);
-
-                if (strstr($_POST['amazon_path'], "/")) {
-                    $parts = explode("/", $_POST['amazon_path']);
-                    @s3_save($parts[0] . "/" . $parts[1] . "/" . $size . "-" . $_POST['path']);
-                }
-            }
-
-            echo json_encode(array(
-                "path" => $_POST['path']
-            ));
-
-            exit;
+            return response()->json($response, 200);
         }
     }
 
@@ -148,17 +102,17 @@ class MediaController extends Controller
     function download()
     {
 
-        if (in_array(Request::get("path"), [null, []])) {
-            return json_encode([]);
+        if (in_array(request()->get("path"), [null, []])) {
+            return response()->json([]);
         }
 
-        $path = Request::get("path");
+        $path = request()->get("path");
 
         $sizes = [];
 
         // Adding original size
 
-        $size = new stdClass();
+        $size = (object)[];
 
         $size->name = "original";
         $size->path = $path;
@@ -168,10 +122,9 @@ class MediaController extends Controller
 
         $sizes[] = $size;
 
+        foreach (config("media.sizes", []) as $name => $dimensions) {
 
-        foreach (Config::get("media.sizes", []) as $name => $dimensions) {
-
-            $size = new stdClass();
+            $size = (object)[];
 
             list($year, $month, $filename) = @explode("/", $path);
 
@@ -182,7 +135,6 @@ class MediaController extends Controller
             $size->height = $dimensions[1];
 
             $sizes[] = $size;
-
         }
 
         return json_encode($sizes);
@@ -194,53 +146,36 @@ class MediaController extends Controller
      */
     function crop()
     {
+        $path = request("path");
+        $size = request("size");
 
-        $amazon_path = Request::get("amazon_path");
-        $path = Request::get("path");
-        $size = Request::get("size");
-
-        $w = (int)Request::get("w");
-        $h = (int)Request::get("h");
-        $x = (int)Request::get("x");
-        $y = (int)Request::get("y");
+        $w = (int) request("w");
+        $h = (int) request("h");
+        $x = (int) request("x");
+        $y = (int) request("y");
 
         list($year, $month, $filename) = @explode("/", $path);
 
-        $src = UPLOADS_PATH . "/" . $year . "/" . $month . "/" . $size . "-" . $filename;
+        $src = uploads_path($year . "/" . $month . "/" . $size . "-" . $filename);
 
         if ($w != "") {
 
-            $img = Image::make(UPLOADS_PATH . "/" . $path);
+            $img = Image::make(uploads_path($path));
 
-            $img->crop((int)$w, (int)$h, (int)$x, (int)$y)->save($src);
+            $img->crop($w, $h, $x, $y)->save($src);
 
-            $sizes = Config::get("media.sizes");
+            $sizes = config("media.sizes");
 
             $current_size = $sizes[$size];
 
-            echo json_encode(array(
+            return response()->json([
                 "url" => uploads_url($year . "/" . $month . "/" . $size . "-" . $filename),
                 "path" => $year . "/" . $month . "/" . $size . "-" . $filename,
                 "width" => $current_size[0],
                 "height" => $current_size[1],
                 "status" => 1,
-            ));
-
-        } else {
-            echo json_encode(array(
-                "url" => "sdaf",
-                "path" => $size . "-" . $path,
-                "status" => 0,
-                "message" => "image is already cropped"
-            ));
+            ]);
         }
-
-        if (strstr($_POST['amazon_path'], "/")) {
-            $parts = explode("/", $amazon_path);
-            @s3_save($parts[0] . "/" . $parts[1] . "/" . $size . "-" . $path);
-        }
-
-        exit;
     }
 
     /*
@@ -250,7 +185,7 @@ class MediaController extends Controller
     public function upload()
     {
 
-        $file = Request::file('files')[0];
+        $file = request()->file('files')[0];
 
         $media = new Media();
 
@@ -258,7 +193,7 @@ class MediaController extends Controller
 
         if ($validator->fails()) {
             $errors = $validator->errors()->toArray();
-            return Response::json(array(
+            return response()->json(array(
                 "error" => join("<br />", str_replace("files.0", $file->getClientOriginalName(), $errors["files.0"]))
             ), 200);
         }
@@ -267,14 +202,14 @@ class MediaController extends Controller
 
         $media = Media::where("id", $id)->first();
 
-        $row = new stdClass();
+        $row = (object)[];
         $row->id = $id;
         $row->name = $media->path;
         $row->title = $media->title;
         $row->size = "";
         $row->url = uploads_url($media->path);
         $row->thumbnail = thumbnail($media->path);
-        $row->html = View::make("media::index", array(
+        $row->html = view()->make("media::index", array(
             "files" => array(0 => (object)array(
                 "id" => $media->id,
                 "provider" => "",
@@ -282,7 +217,7 @@ class MediaController extends Controller
                 "type" => $media->type,
                 "url" => uploads_url($media->path),
                 "thumbnail" => thumbnail($media->path),
-                "size" => "", //format_file_size($size),
+                "size" => "",
                 "path" => $media->path,
                 "duration" => "",
                 "title" => $media->title,
@@ -291,188 +226,7 @@ class MediaController extends Controller
             ))
         ))->render();
 
-        return Response::json(array('files' => array($row)), 200);
-    }
-
-    /*
-     * Create a new gallery
-     * @return void
-     */
-    function save_gallery()
-    {
-
-        $name = Request::get("name");
-
-        $slug = str_slug($name);
-
-        Gallery::insert(array(
-            "gallery_slug" => $slug,
-            "gallery_author" => "",
-            "gallery_name" => $name
-        ));
-
-        $gallery_id = DB::getPdo()->lastInsertId();
-
-        // insert gallery media
-
-        if ($ids = Request::get("content")) {
-
-            $i = 1;
-            foreach ($ids as $id) {
-
-                DB::table("media")->where("id", $id)->update(array(
-                    "description" => $name . "-" . $i
-                ));
-
-                GalleryMedia::insert(array(
-                    "gallery_id" => $gallery_id,
-                    "id" => $id
-                ));
-
-                $i++;
-            }
-        }
-
-        $type = DB::table("media")->where("id", $ids[0])->pluck("type");
-
-        echo json_encode(array("gallery_id" => $gallery_id, "gallery_type" => $type));
-    }
-
-    /*
-     * Create image thumbnail
-     * @param $filename
-     * @param int $s3_save
-     * @return bool|string
-     */
-    function set_sizes($filename, $s3_save = 1)
-    {
-
-        if (!Config::get("media.thumbnails")) {
-            return false;
-        }
-
-        if (file_exists(UPLOADS_PATH . "/" . $filename)) {
-
-            $sizes = Config::get("media.sizes");
-            $width = Image::make(UPLOADS_PATH . "/" . $filename)->width();
-            $height = Image::make(UPLOADS_PATH . "/" . $filename)->height();
-
-            foreach ($sizes as $size => $dimensions) {
-
-                if ($width > $height) {
-                    $new_width = $dimensions[0];
-                    $new_height = null;
-                } else {
-                    $new_height = $dimensions[1];
-                    $new_width = null;
-                }
-
-                $background = Image::make(UPLOADS_PATH . "/" . $filename)
-                    ->fit($dimensions[0], $dimensions[1])
-                    ->blur(100);
-
-                $image = Image::make(UPLOADS_PATH . "/" . $filename)
-                    ->resize($new_width, $new_height, function ($constraint) {
-                        $constraint->aspectRatio();
-                        $constraint->upsize();
-                    });
-
-                $background->insert($image, 'center');
-                $background->save(UPLOADS_PATH . "/" . $size . "-" . $filename);
-
-
-                if ($s3_save) {
-                    // run after file upload only and not used in download case
-                    s3_save(date("Y/m/") . $size . "-" . $filename);
-                }
-            }
-        } else {
-            return "Image Not found";
-        }
-    }
-
-    function set_sizes_canvas($filename)
-    {
-
-        $sizes = Config::get("cms::app.sizes");
-        $width = Image::make(UPLOADS_PATH . "/" . $filename)->width();
-        $height = Image::make(UPLOADS_PATH . "/" . $filename)->height();
-
-        foreach ($sizes as $size => $dimensions) {
-            if ($size == "thumbnail") {
-                Image::make(UPLOADS_PATH . "/" . $filename)
-                    ->crop($dimensions[0], $dimensions[1])
-                    ->save(UPLOADS_PATH . "/" . $size . "-" . $filename);;
-            } else {
-
-                if ($width > $height) {
-                    $new_width = null;
-                    $new_height = $dimensions[0];
-                } else {
-                    $new_width = $dimensions[1];
-                    $new_height = null;
-                }
-
-                Image::make(UPLOADS_PATH . "/" . $filename)
-                    ->resize($new_height, $new_width, function ($constraint) {
-                        $constraint->aspectRatio();
-                    })
-                    ->resizeCanvas($dimensions[0], $dimensions[1], 'center', false, "#000000")
-                    ->save(UPLOADS_PATH . "/" . $size . "-" . $filename);
-            }
-        }
-    }
-
-    /*
-     * Galleries functions
-     */
-    function gallery_create()
-    {
-
-        if (Request::isMethod("post")) {
-
-            $gallery = new Gallery();
-
-            $gallery->name = Request::get("name");
-            $gallery->author = Request::get("author");
-            $gallery->user_id = Auth::user()->id;
-            $gallery->lang = app()->getLocale();
-
-            $gallery->save();
-
-            return $gallery->id;
-        }
-    }
-
-    function gallery_edit()
-    {
-        if (Request::isMethod("post")) {
-
-            $gallery = Gallery::find(Request::get("gallery_id"));
-            $gallery->name = Request::get("name");
-            $gallery->author = Request::get("author");
-            $gallery->save();
-
-            return $gallery->id;
-
-        }
-    }
-
-    /*
-     * Delete gallery
-     * @return void
-     */
-    function gallery_delete()
-    {
-        if (Request::isMethod("post")) {
-
-            $gallery = Gallery::find(Request::get("id"));
-
-            if (count($gallery)) {
-                $gallery->delete();
-            }
-
-        }
+        return response()->json(array('files' => array($row)), 200);
     }
 
     /*
@@ -482,27 +236,11 @@ class MediaController extends Controller
     public function save()
     {
 
-        if (Request::isMethod("post")) {
-            $media = Media::find(Request::get("file_id"));
-            $media->title = Request::get("file_title");
-            $media->description = Request::get("file_description");
+        if (request()->isMethod("post")) {
+            $media = Media::find(request()->get("file_id"));
+            $media->title = request()->get("file_title");
+            $media->description = request()->get("file_description");
             $media->save();
-        }
-    }
-
-    /*
-     * Download file
-     * @return void
-     */
-    function download_file($path = false)
-    {
-
-        $link = uploads_url($path);
-        $parts = explode("/", $path);
-        $file = end($parts);
-
-        if (strstr($path, "/")) {
-            return copy($link, UPLOADS_PATH . "/" . $file);
         }
     }
 
@@ -513,9 +251,9 @@ class MediaController extends Controller
     public function delete()
     {
 
-        if (Request::isMethod("post")) {
+        if (request()->isMethod("post")) {
 
-            $media = Media::find(Request::get("id"));
+            $media = Media::find(request()->get("id"));
 
             $media->delete();
 
@@ -531,25 +269,17 @@ class MediaController extends Controller
 
                 if (in_array(strtolower($extension), array("jpg", "jpeg", "gif", "png", "bmp"))) {
 
-                    $sizes = Config::get("media.sizes");
+                    $sizes = config("media.sizes");
 
                     foreach ($sizes as $size => $dimensions) {
 
                         $dir_parts = explode("/", $media->path);
                         $file = $dir_parts[0] . "/" . $dir_parts[1] . "/" . $size . "-" . $dir_parts[2];
 
-                        if (Config::get("media.s3.status")) {
-                            s3_delete($file);
-                        } elseif ($file) {
-                            @unlink(uploads_path($file));
-                        }
+                        @unlink(uploads_path($file));
                     }
-
                 }
-
             }
-
         }
     }
-
 }

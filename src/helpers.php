@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\File;
+
 /**
  * @param string $file
  * @return string
@@ -10,77 +12,19 @@ function uploads_path($file = "")
 }
 
 
-if (!function_exists("s3_save")) {
-
-    function s3_save($filename = "")
-    {
-
-        if ($filename == "" or !Config::get("media.s3.status")) {
-            return false;
-        }
-
-        $file_directory = UPLOADS_PATH . date("/Y/m");
-
-        $parts = explode("/", $filename);
-        $file = end($parts);
-
-        $s3 = App::make('aws')->get('s3');
-        $op = $s3->putObject(array(
-            'Bucket' => Config::get("media.s3.bucket"),
-            'Key' => $filename,
-            'SourceFile' => $file_directory . "/" . $file,
-            'ACL' => 'public-read'
-        ));
-
-        return $op;
-    }
-
-}
-
-
-if (!function_exists("s3_delete")) {
-
-    function s3_delete($filename = "")
-    {
-
-        if (!Config::get("media.s3.status")) {
-            return false;
-        }
-
-        $s3 = App::make('aws')->get('s3');
-        $result = $s3->deleteObjects(array(
-            'Bucket' => Config::get("media.s3.bucket"),
-            'Objects' => array(
-                array('Key' => $filename)
-            )
-        ));
-
-        return $result;
-    }
-
-}
 
 if (!function_exists("uploads_url")) {
 
     function uploads_url($file = "")
     {
+        $media_url = config("media.drivers.local.url");
 
-        if (config("media.s3.status")) {
-            $url = "https://" . config("media.s3.bucket") . ".s3-" . config("media.s3.region") . ".amazonaws.com/" . $file;
-        } else {
-
-            $media_url = config("media.drivers.local.url");
-
-            if (!$media_url) {
-                $media_url = url("uploads");
-            }
-
-            $url = $media_url . "/" . $file;
+        if (!$media_url) {
+            $media_url = url("uploads");
         }
 
-        return $url;
+        return $media_url . "/" . $file;
     }
-
 }
 
 
@@ -88,15 +32,10 @@ if (!function_exists("thumbnail")) {
 
     function thumbnail($file = "", $size = "thumbnail", $default = "files/file.png")
     {
-
         $parts = explode(".", $file);
         $ext = end($parts);
 
         $parts = explode("/", $file);
-
-        if (!Config::get("media.thumbnails")) {
-            return uploads_url($file);
-        }
 
         if (in_array(strtolower($ext), array("jpg", "jpeg", "png", "bmp", "gif"))) {
             $file_path = $parts[0] . "/" . $parts[1] . "/" . $size . "-" . $parts[2];
@@ -109,7 +48,6 @@ if (!function_exists("thumbnail")) {
             return assets($default);
         }
     }
-
 }
 
 if (!function_exists("glob_recursive")) {
@@ -122,7 +60,6 @@ if (!function_exists("glob_recursive")) {
         }
         return $files;
     }
-
 }
 
 if (!function_exists("rrmdir")) {
@@ -143,7 +80,6 @@ if (!function_exists("rrmdir")) {
             rmdir($dir);
         }
     }
-
 }
 
 
@@ -165,7 +101,6 @@ if (!function_exists("get_youtube_video_id")) {
         parse_str($url_string, $args);
         return isset($args['v']) ? $args['v'] : false;
     }
-
 }
 
 
@@ -184,7 +119,6 @@ if (!function_exists("get_extension")) {
 
         return false;
     }
-
 }
 
 
@@ -202,7 +136,7 @@ if (!function_exists("get_youtube_video_details")) {
         $row->image = "";
         $row->embed = "";
 
-        $json_data = file_get_contents("https://www.googleapis.com/youtube/v3/videos?id=" . $id . "&part=snippet,contentDetails&key=AIzaSyDRGXCbaRMxl1ngDvgFr8cJNhwHdJuaACg");
+        $json_data = file_get_contents("https://www.googleapis.com/youtube/v3/videos?id=" . $id . "&part=snippet,contentDetails&key=AIzaSyCth5RwV69-KUdPR9DM3_rxUt--kE4bmLU");
         $data = json_decode($json_data, true);
         if (isset($data["items"][0])) {
 
@@ -217,7 +151,6 @@ if (!function_exists("get_youtube_video_details")) {
 
         return $row;
     }
-
 }
 
 
@@ -235,7 +168,6 @@ if (!function_exists("youtube_video_length")) {
 
         return $hours * 60 * 60 + $minutes * 60 + $seconds;
     }
-
 }
 
 
@@ -244,7 +176,10 @@ if (!function_exists("get_soundcloud_track_details")) {
     function get_soundcloud_track_details($url = "")
     {
 
-        if ($content = @file_get_contents("http://api.soundcloud.com/resolve.json?url=" . $url . "&client_id=203ed54b9fd03054e1aa2b2cae337eae")) {
+        $url = "http://api.soundcloud.com/resolve.json?url=" . $url . "&client_id=203ed54b9fd03054e1aa2b2cae337eae";
+
+        dump($url);
+        if ($content = @file_get_contents($url)) {
             $data = json_decode($content);
             $row = new stdClass();
             $row->id = $data->id;
@@ -261,7 +196,6 @@ if (!function_exists("get_soundcloud_track_details")) {
             return $row;
         }
     }
-
 }
 
 
@@ -290,7 +224,6 @@ if (!function_exists("format_duration")) {
         $string .= "$minutes:$seconds";
         return $string;
     }
-
 }
 
 
@@ -316,7 +249,4 @@ if (!function_exists("format_file_size")) {
             return round($filesize, 2) . ' ' . $type;
         }
     }
-
 }
-
-

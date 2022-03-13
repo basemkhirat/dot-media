@@ -2,18 +2,11 @@
 
 namespace Dot\Media\Models;
 
-use Config;
 use Dot\Platform\Model;
 use Exception;
-use File;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
-use Image;
-use Request;
-use Response;
-use stdClass;
-use Validator;
-use View;
-
+use Intervention\Image\Facades\Image;
 
 /**
  * Class Media
@@ -45,22 +38,17 @@ class Media extends Model
      */
     public function validateFile($file, $types = [])
     {
-
-        if (count($types)) {
-            $allowed_types = $types;
-        } else {
-            $allowed_types = Config("media.allowed_file_types");
-        }
+        $allowed_types = option("media_allowed_file_types");
 
         if (is_array($allowed_types)) {
             $allowed_types = join(",", $allowed_types);
         }
 
         $rules = array(
-            'files.0' => "mimes:" . $allowed_types . "|max:" . Config("media.max_file_size"),
+            'files.0' => "mimes:" . $allowed_types . "|max:" . option("media_max_file_size"),
         );
 
-        $validator = Validator::make(Request::all(), $rules);
+        $validator = validator()->make(request()->all(), $rules);
 
         $validator->setAttributeNames(array(
             'files.0' => "file"
@@ -93,18 +81,13 @@ class Media extends Model
         $mime_parts = explode("/", $file->getMimeType());
         $mime_type = $mime_parts[0];
 
-        $file_directory = UPLOADS_PATH . date("/Y/m");
+        $file_directory = uploads_path(date("/Y/m"));
 
         File::makeDirectory($file_directory, 0777, true, true);
 
         try {
-
             $this->checkImageDimensions($filename);
-
             $file->move($file_directory, $filename);
-
-            s3_save(date("Y/m/") . $filename);
-
         } catch (Exception $exception) {
 
             $error = array(
@@ -113,7 +96,7 @@ class Media extends Model
                 'error' => $exception->getMessage(),
             );
 
-            return Response::json($error, 400);
+            return response()->json($error, 400);
         }
 
         if ($this->isImage($extension)) {
@@ -133,10 +116,6 @@ class Media extends Model
 
         $media->save();
 
-        if (Config::get("media.s3.status")) {
-            $this->deleteHard($filename);
-        }
-
         return $media->id;
     }
 
@@ -155,18 +134,17 @@ class Media extends Model
             return false;
         }
 
-        $file_directory = UPLOADS_PATH . date("/Y/m");
+        $file_directory = uploads_path(date("/Y/m"));
 
 
         if (file_exists($file_directory . "/" . $filename)) {
 
             $image_width = Image::make($file_directory . "/" . $filename)->width();
 
-            if ($image_width > Config::get("media.max_width")) {
+            if ($image_width > config("media_max_width")) {
                 Image::make($file_directory . "/" . $filename)
-                    ->resize(Config::get("media.max_width"), null, function ($constraint) {
+                    ->resize(config("media_max_width"), null, function ($constraint) {
                         $constraint->aspectRatio();
-                        //$constraint->upsize();
                     })
                     ->save($file_directory . "/" . $filename);
             }
@@ -180,38 +158,30 @@ class Media extends Model
      */
     function isImage($extension)
     {
-
         if (in_array(strtolower($extension), array("jpg", "jpeg", "gif", "png", "bmp"))) {
             return true;
         }
 
         return false;
-
     }
 
     /**
      * create thumbnails
      * @param $filename
-     * @param int $s3_save
      * @return bool
      */
-    function set_sizes($filename, $s3_save = 1)
+    function set_sizes($filename)
     {
-
-        if (!Config::get("media.thumbnails")) {
-            return false;
-        }
-
-        $file_directory = UPLOADS_PATH . date("/Y/m");
+        $file_directory = uploads_path(date("/Y/m"));
 
         if (file_exists($file_directory . "/" . $filename)) {
 
-            $sizes = Config::get("media.sizes");
+            $sizes = config("media.sizes");
 
             $width = Image::make($file_directory . "/" . $filename)->width();
             $height = Image::make($file_directory . "/" . $filename)->height();
 
-            $resize_mode = config("media.resize_mode", "resize_crop");
+            $resize_mode = option("media_resize_mode", "resize_crop");
 
             foreach ($sizes as $size => $dimensions) {
 
@@ -243,7 +213,7 @@ class Media extends Model
 
                 if ($resize_mode == "color_background") {
 
-                    $background_color = config("media.resize_background_color", "#000000");
+                    $background_color = option("media_resize_background_color", "#000000");
 
                     $background = Image::canvas($dimensions[0], $dimensions[1], $background_color);
 
@@ -259,8 +229,8 @@ class Media extends Model
 
                 if ($resize_mode == "gradient_background") {
 
-                    $first_color = config("media.resize_gradient_first_color", "#000000");
-                    $second_color = config("media.resize_gradient_second_color", "#ffffff");
+                    $first_color = option("media_resize_gradient_first_color", "#000000");
+                    $second_color = option("media_resize_gradient_second_color", "#ffffff");
 
                     $background = Image::make($this->gradient($dimensions[0], $dimensions[1], array($first_color, $first_color, $second_color, $second_color)));
 
@@ -288,10 +258,6 @@ class Media extends Model
                     $background->insert($image, 'center');
                     $background->save($file_directory . "/" . $size . "-" . $filename);
 
-                }
-
-                if ($s3_save) {
-                    s3_save(date("Y/m/") . $size . "-" . $filename);
                 }
             }
         }
@@ -350,43 +316,14 @@ class Media extends Model
     }
 
     /**
-     * delete file from storage
-     * @param $filename
-     */
-    function deleteHard($filename)
-    {
-
-        $file_directory = UPLOADS_PATH . date("/Y/m");
-
-        if (File::exists($file_directory . "/" . $filename)) {
-
-            unlink($file_directory . "/" . $filename);
-
-            $parts = explode(".", $filename);
-            $extension = end($parts);
-
-            if ($this->isImage($extension)) {
-                $sizes = Config::get("media.sizes");
-                foreach ($sizes as $size => $dimensions) {
-
-                    if (File::exists($file_directory . "/" . $size . "-" . $filename)) {
-                        @unlink(uploads_path($file_directory . "/" . $size . "-" . $filename));
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * create response ajax request
-     * @return stdClass
      */
     function response()
     {
 
         $media = $this;
 
-        $row = new stdClass();
+        $row = (object)[];
 
         $row->error = false;
 
@@ -437,7 +374,6 @@ class Media extends Model
     /**
      * grabbing youtube links
      * @param string $link
-     * @return stdClass
      */
     function saveYoutube($link = "", $guard = "backend")
     {
@@ -466,7 +402,6 @@ class Media extends Model
     /**
      * grabbing soundcloud links
      * @param string $link
-     * @return stdClass
      */
     function saveSoundcloud($link = "", $guard = "backend")
     {
@@ -527,6 +462,10 @@ class Media extends Model
     function saveData($data, $extension = NULL, $guard = "backend")
     {
 
+        if(!file_exists(storage_path("temp"))) {
+            mkdir(storage_path("temp"));
+        }
+
         $path = storage_path("temp/" . str_random(20));
 
         File::put($path, $data);
@@ -535,7 +474,7 @@ class Media extends Model
 
         $media = Media::where("hash", $file_hash)->first();
 
-        if (count($media)) {
+        if ($media) {
 
             $media->touch();
 
@@ -550,9 +489,9 @@ class Media extends Model
             }
 
             if (!$extension) {
-                $row = new stdClass();
+                $row = (object)[];
                 $row->error = "Invalid link file type";
-                return Response::json($row, 200);
+                return response()->json($row, 200);
             }
 
             $mime_parts = explode("/", $mime);
@@ -560,11 +499,9 @@ class Media extends Model
 
             $filename = time() * rand() . "." . strtolower($extension);
 
-            File::makeDirectory(UPLOADS_PATH . "/" . date("Y/m"), 0777, true, true);
+            File::makeDirectory(uploads_path(date("Y/m")), 0777, true, true);
 
-            if (@copy($path, UPLOADS_PATH . date("/Y/m/") . $filename)) {
-
-                s3_save(date("Y/m/") . $filename);
+            if (@copy($path, uploads_path(date("/Y/m/")) . $filename)) {
 
                 $media = new Media();
 

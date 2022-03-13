@@ -14,8 +14,7 @@
     "type": "package",
     "require": {
         "dot/platform": "0.5.*",
-        "intervention/image": "^2.5",
-        "aws/aws-sdk-php-laravel": "^3.4"
+        "intervention/image": "^2.7"
     },
     "autoload": {
         "psr-4": {
