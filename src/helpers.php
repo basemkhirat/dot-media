@@ -203,6 +203,12 @@ if (!function_exists("format_duration")) {
 
     function format_duration($init)
     {
+        if(!is_numeric($init)) {
+            return $init;
+        }
+        
+        $init = (int) $init;
+        
         $hours = floor($init / 3600);
         $minutes = floor(($init / 60) % 60);
         $seconds = $init % 60;
