@@ -2,15 +2,14 @@
 
 use Illuminate\Support\Facades\File;
 
-/**
- * @param string $file
- * @return string
- */
-function uploads_path($file = "")
-{
-    return UPLOADS_PATH . "/" . $file;
-}
 
+if (!function_exists("uploads_path")) {
+
+    function uploads_path($file = "")
+    {
+        return UPLOADS_PATH . "/" . $file;
+    }
+}
 
 
 if (!function_exists("uploads_url")) {
@@ -203,12 +202,12 @@ if (!function_exists("format_duration")) {
 
     function format_duration($init)
     {
-        if(!is_numeric($init)) {
+        if (!is_numeric($init)) {
             return $init;
         }
-        
+
         $init = (int) $init;
-        
+
         $hours = floor($init / 3600);
         $minutes = floor(($init / 60) % 60);
         $seconds = $init % 60;

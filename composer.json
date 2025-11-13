@@ -1,5 +1,6 @@
 {
     "name": "dot/media",
+    "version": "0.2.18",
     "description": "The media plugin of dot/platform",
     "keywords": [
         "framework",
